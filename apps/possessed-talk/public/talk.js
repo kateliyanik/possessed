@@ -18,6 +18,7 @@ const MAX_CANDLES = 30;
 const ACTIVE_MS = 800; // a phone counts as active this long after its last input
 const REJOIN_MS = 2500; // a rejoined candle flickers this long
 const TAKING_PART_MS = 5000; // a phone is taking part this long after its last input
+const QUEUE_KEY = 'possessed.talk.questions';
 let boxOpen = false; // the speaker opened the question box (Q)
 let shown = null; // the approved question on screen, or null
 const KIND_LABEL = { slide: 'Slide', poll: 'Poll', scale: 'Confidence', ask: 'Questions' };
@@ -263,7 +264,22 @@ function addQuestion(msg) {
   queue.submit(msg.id, msg.text, performance.now());
   renderQuestions();
 }
+function saveQueue() {
+  try {
+    sessionStorage.setItem(QUEUE_KEY, JSON.stringify(queue.snapshot()));
+  } catch {
+    // private mode: questions are then lost on reload, as before
+  }
+}
+function loadQueue() {
+  try {
+    queue.restore(JSON.parse(sessionStorage.getItem(QUEUE_KEY) || 'null'));
+  } catch {
+    // a bad saved value is ignored
+  }
+}
 function renderQuestions() {
+  saveQueue();
   const active = questionBoxActive();
   $('qPanel').hidden = !active;
   $('qToggle').setAttribute('aria-pressed', String(active));
@@ -483,5 +499,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 // A hook for the browser test.
+loadQueue();
 window.__talk = { index: () => index, ui: currentUi, deckName: () => deckName, results: () => lastResults, questions: () => ({ waiting: queue.list(), shown, box: questionBoxActive() }), sound: () => ({ muted: sound.muted, played: sound.played }), candles: () => ({ presence: $('presenceText').textContent, lit: candles.size, active: [...candles.values()].filter((e) => e.classList.contains('active')).length }), ghosts: () => ({ ...ghostStats.stats(), live: limiter.live.length }) };
 loadDeck();

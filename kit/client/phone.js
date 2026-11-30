@@ -363,16 +363,26 @@ pad.addEventListener('pointerup', padUp);
 pad.addEventListener('pointercancel', padUp);
 
 // ---------- ask (typed question; touch and keyboard only) ----------
+// The screen keeps one question per phone per 10 seconds and drops the rest, without telling the
+// phone. The phone applies the same rule first, so it can say so and keep the text.
+const ASK_GAP_MS = 10_000;
+let lastAskAt = -Infinity;
 $('askForm').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const box = $('askText');
   const text = box.value.trim();
+  const wait = Math.ceil((lastAskAt + ASK_GAP_MS - performance.now()) / 1000);
+  if (wait > 0) {
+    $('askHint').textContent = `One question every 10 seconds. Your text is kept; send it again in ${wait} s.`;
+    return;
+  }
   if (text === '') {
     $('askHint').textContent = 'Type a question first.';
     return;
   }
   // The server cleans and bounds the text again; this is only for the sender.
   if (phone.ask(text)) {
+    lastAskAt = performance.now();
     box.value = '';
     $('askHint').textContent = 'Question sent. You can send another.';
     buzz(15);

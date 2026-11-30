@@ -227,5 +227,25 @@ export function createQuestionQueue({ maxPerPhone = 3, minGapMs = 10_000 } = {})
     list() {
       return items.map((q) => ({ id: q.id, text: q.text, count: q.askers.size }));
     },
+    // For surviving a screen reload. The snapshot holds phone ids (to keep the per-phone
+    // limits), so keep it in the presenter's own browser and never render it. Send times
+    // are not saved: a clock from before the reload means nothing after it.
+    snapshot() {
+      return { nextId, items: items.map((q) => ({ id: q.id, text: q.text, askers: [...q.askers] })) };
+    },
+    restore(data) {
+      if (!data || typeof data !== 'object' || !Array.isArray(data.items)) return false;
+      const loaded = [];
+      for (const q of data.items.slice(0, 200)) {
+        if (!q || !Number.isInteger(q.id) || q.id < 1 || typeof q.text !== 'string' || !Array.isArray(q.askers)) continue;
+        const text = cleanText(q.text, 200);
+        const askers = q.askers.filter((a) => typeof a === 'string' && a.length > 0 && a.length <= 64).slice(0, 200);
+        if (text === '' || askers.length === 0) continue;
+        loaded.push({ id: q.id, text, key: keyOf(text), askers: new Set(askers) });
+      }
+      items = loaded;
+      nextId = Math.max(Number.isInteger(data.nextId) ? data.nextId : 1, 1 + Math.max(0, ...loaded.map((q) => q.id)));
+      return true;
+    },
   };
 }

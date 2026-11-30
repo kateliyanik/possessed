@@ -274,6 +274,7 @@ try {
   await ask(phone, 'A second question straight away?');
   await sleep(400);
   check('a second question inside 10 seconds from the same phone is dropped', (await questions()).waiting.length === 1);
+  check('the phone says why, and keeps the text', /One question every 10 seconds/.test(await phone.text('askHint')) && (await phone.eval('document.getElementById("askText").value')) === 'A second question straight away?');
   const ctx3 = (await cdp.send('Target.createBrowserContext')).browserContextId;
   const phone3 = await openPage(cdp, `${base}/join?room=${room}`, { name: 'phone3', context: ctx3, phone: true });
   await waitFor(async () => (await phone3.text('link'))?.startsWith('Connected'));
@@ -291,6 +292,14 @@ try {
   check('approving a question plays the chime', (await played('approved')) === 1);
   await key('d');
   check('D dismisses the approved question', Boolean(await waitFor(async () => !(await screen.visible('approved')))));
+  // Waiting questions survive a screen reload (the presenter's browser keeps them).
+  await sleep(10500); // the per-phone gap between questions
+  await ask(phone3, 'Will this survive a reload?');
+  await waitFor(async () => (await questions()).waiting.length === 1);
+  await screen.s('Page.reload');
+  check('a question waiting before a reload is still there after it', Boolean(await waitFor(async () => (await questions()).waiting.map((w) => w.text).join('|') === 'Will this survive a reload?')));
+  await key('r');
+  check('and it can still be rejected', Boolean(await waitFor(async () => (await questions()).waiting.length === 0)));
   check('four phones, four candles', (await candleInfo()).lit === 4);
   await cdp.send('Target.closeTarget', { targetId: phone3.targetId });
   check('closing a phone puts its candle out', Boolean(await waitFor(async () => (await candleInfo()).lit === 3)) && (await screen.text('count')) === '3 phones connected');

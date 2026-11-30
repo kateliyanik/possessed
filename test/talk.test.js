@@ -345,3 +345,37 @@ test('sound: cues are recorded when on, skipped when muted, and nothing throws w
   sound.approved();
   assert.equal(sound.played.length, 3);
 });
+test('question queue: a snapshot restores the waiting questions, their counts and the per-phone limits', () => {
+  const a = createQuestionQueue();
+  a.submit('pA', 'Why?', 0);
+  a.submit('pB', ' WHY? ', 0);
+  a.submit('pA', 'And how?', 20_000);
+  const saved = JSON.parse(JSON.stringify(a.snapshot()));
+  const b = createQuestionQueue();
+  assert.equal(b.restore(saved), true);
+  assert.deepEqual(b.list(), a.list());
+  assert.equal(b.submit('pA', 'why?', 40_000).reason, 'duplicate');
+  assert.equal(b.submit('pC', 'New one', 40_000).id, 3, 'ids keep counting from where they were');
+  assert.equal(b.restore(null), false);
+  assert.equal(b.restore({ items: 'x' }), false);
+});
+test('PBT: restoring any saved value never throws and never exposes a phone id', () => {
+  fc.assert(
+    fc.property(fc.anything(), (raw) => {
+      const q = createQuestionQueue();
+      q.restore(raw);
+      for (const item of q.list()) assert.deepEqual(Object.keys(item).sort(), ['count', 'id', 'text']);
+      assert.ok(q.list().length <= 200);
+    }),
+    { numRuns: 400 },
+  );
+  fc.assert(
+    fc.property(fc.array(fc.record({ p: fc.integer({ min: 0, max: 4 }), t: fc.constantFrom('a?', 'b?', 'c?', 'D?') }), { maxLength: 40 }), (events) => {
+      const a = createQuestionQueue({ minGapMs: 0 });
+      events.forEach((e, i) => a.submit(`PHONE#${e.p}`, e.t, i));
+      const b = createQuestionQueue({ minGapMs: 0 });
+      b.restore(JSON.parse(JSON.stringify(a.snapshot())));
+      assert.deepEqual(b.list(), a.list());
+    }),
+  );
+});
