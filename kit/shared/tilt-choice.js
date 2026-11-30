@@ -17,6 +17,9 @@ const LAYOUTS = {
   4: { up: 0, right: 1, down: 2, left: 3 },
 };
 export function tiltChoice(x, y, n, threshold = TILT_CHOICE_THRESHOLD) {
+  // n is checked as a number first: using an object as a key would call its
+  // toString, which can throw (found by the property test).
+  if (!Number.isInteger(n)) return -1;
   const layout = LAYOUTS[n];
   if (!layout) return -1;
   if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(threshold)) return -1;

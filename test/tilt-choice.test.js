@@ -16,6 +16,11 @@ test('below the threshold, or with 1 or 5+ options, nothing is chosen', () => {
   assert.equal(tiltChoice(0, 0, 4), -1);
   for (const n of [0, 1, 5, 8, -1, 2.5, NaN, undefined]) assert.equal(tiltChoice(1, 0, n), -1);
 });
+test('regression: an option count that is an object with a throwing toString gives -1', () => {
+  assert.equal(tiltChoice(1, 0, [{ toString: '' }]), -1);
+  assert.equal(tiltChoice(1, 0, { toString() { throw new Error('x'); } }), -1);
+  assert.equal(tiltChoice(1, 0, '4'), -1);
+});
 test('a tie between the axes goes to the vertical direction', () => {
   assert.equal(tiltChoice(0.7, -0.7, 4), 0);
   assert.equal(tiltChoice(-0.7, 0.7, 4), 2);
