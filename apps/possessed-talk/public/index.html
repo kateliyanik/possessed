@@ -42,6 +42,10 @@
       </div>
       <p id="count" class="detail">0 phones connected</p>
       <div id="candles" class="candles" role="img" aria-label="No candles lit"></div>
+      <div class="presence">
+        <p id="presenceText" class="detail" aria-live="off">Nobody is taking part yet</p>
+        <div class="meter" aria-hidden="true"><div id="presence" class="fill"></div></div>
+      </div>
       <button id="sound" type="button" aria-pressed="false">Sound: on <kbd>M</kbd></button>
       <button id="qToggle" type="button" aria-pressed="false" aria-controls="qPanel">Question box <kbd>Q</kbd></button>
       <section id="qPanel" class="questions" aria-label="Questions waiting" hidden>

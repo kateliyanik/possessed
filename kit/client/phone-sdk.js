@@ -16,7 +16,10 @@ export function detectDevice() {
 }
 
 function playerId() {
-  const KEY = 'possessed.playerId';
+  // The try-it page runs several phones in one browser. `?as=a` gives each
+  // its own stored id; otherwise they would share one id and replace each other.
+  const as = new URLSearchParams(location.search).get('as');
+  const KEY = /^[a-z0-9]{1,12}$/.test(as || '') ? `possessed.playerId.${as}` : 'possessed.playerId';
   let id = null;
   try {
     id = localStorage.getItem(KEY);

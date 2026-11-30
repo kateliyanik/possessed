@@ -184,6 +184,7 @@ try {
   const candleInfo = () => screen.eval('window.__talk.candles()');
   check('one candle is lit for the phone', (await candleInfo()).lit === 1);
   check('the candle has no id or name in the page', (await screen.eval('[...document.querySelectorAll("#candles .candle")].every((e) => [...e.attributes].every((a) => a.name === "class") && e.textContent === "")')) === true);
+  check('the presence meter says how many phones are taking part', Boolean(await waitFor(async () => /^[01] of 1 phone taking part$/.test((await candleInfo()).presence))), (await candleInfo()).presence);
   // Ghosts: three kinds, one per 400 ms per phone, counted and anonymous.
   const ghosts = () => screen.eval('window.__talk.ghosts()');
   check('the mood line invites the room before any ghost', (await screen.text('moodText')) === 'Send a ghost from your phone');

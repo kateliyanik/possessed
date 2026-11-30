@@ -15,6 +15,7 @@ Built for Kiroween 2026 (Skeleton Crew) with Kiro.
 | `kit/` | **PossessionKit**, the skeleton: room server, protocol, fair aggregation, phone and screen SDKs |
 | `apps/spirit-board/` | App 1: the room moves one planchette across a spirit board *(in progress)* |
 | `apps/possessed-talk/` | App 2: an audience steers a presentation *(in progress)* |
+| `docs/deploy.md`, `Dockerfile` | How to host it (one instance, HTTPS, WebSockets) |
 | `power/` | The **PossessionKit Kiro power**: manifest, a generator skill, and a dependency-free MCP server with tools to validate an app manifest, simulate a crowd and measure fairness |
 | `.kiro/` | Specs, steering and hooks used to build this with Kiro |
 | `test/` | Property-based, integration and load tests |
@@ -30,7 +31,7 @@ npm test           # property-based, integration and load tests
 npm run test:browser   # real pages in headless Chrome (needs Chrome installed)
 ```
 
-Open `http://localhost:8787/demo/` on a laptop or projector.
+Open `http://localhost:8787/` for the landing page. **Try it on this computer** (`/try/`) opens a screen and virtual phones side by side, so you can test either app alone. The feasibility test is at `/demo/`.
 
 Phones only share tilt over **HTTPS**. To test with real phones, expose the server with any HTTPS tunnel, for example:
 

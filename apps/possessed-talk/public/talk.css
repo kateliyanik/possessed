@@ -104,6 +104,10 @@ html, body {
 .candles-more { align-self: center; color: var(--dim); font-size: 0.85rem; }
 @keyframes flicker { from { transform: scaleY(0.9) scaleX(1.05); } to { transform: scaleY(1.1) scaleX(0.95); } }
 @keyframes rejoin { 50% { opacity: 0.1; } }
+/* ---------- room presence meter ---------- */
+.presence { display: grid; gap: 6px; }
+.meter { height: 12px; border-radius: 6px; background: #1f1524; overflow: hidden; border: 1px solid #3a2840; }
+.meter .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #5b3a6a, var(--ghost)); transition: width 0.3s ease-out; }
 /* ---------- approved question ---------- */
 .approved {
   position: absolute;
@@ -166,6 +170,7 @@ kbd { font-size: 0.75em; border: 1px solid #4a3550; border-radius: 4px; padding:
   .slide { animation: none; }
   .slide-options .fill { transition: none; }
   .candle .flame { animation: none !important; }
+  .meter .fill { transition: none; }
   .mood-bar span { transition: none; }
   /* No flying: ghosts only fade in and out where they appear. */
   .ghost { bottom: 40%; animation: fade 4s ease-out forwards; }

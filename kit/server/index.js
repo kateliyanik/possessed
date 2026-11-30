@@ -52,8 +52,17 @@ export function createServer({
       return;
     }
     if (path === '/') {
-      res.writeHead(302, { Location: '/demo/' }).end();
+      if (await serveStatic(req, res, join(REPO, 'kit', 'landing'), 'index.html')) return;
+    }
+    if (path === '/try') {
+      res.writeHead(302, { Location: '/try/' }).end();
       return;
+    }
+    if (path === '/try/') {
+      if (await serveStatic(req, res, join(REPO, 'kit', 'landing'), 'try/index.html')) return;
+    }
+    if (path.startsWith('/landing/')) {
+      if (await serveStatic(req, res, join(REPO, 'kit', 'landing'), path.slice('/landing/'.length))) return;
     }
     if (path === '/healthz') {
       json(res, { ok: true, v: PROTOCOL_VERSION, ...registry.stats() });

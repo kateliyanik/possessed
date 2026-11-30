@@ -1,0 +1,28 @@
+:root { --bg: #07040a; --ink: #efe3cf; --dim: #b3a595; --ember: #ff8a3d; --ghost: #9be7d8; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { display: grid; grid-template-rows: auto 1fr; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 16px; background: #120b16; border-bottom: 1px solid #2a1c30; }
+.home { color: var(--ember); font-weight: 700; letter-spacing: 0.25em; font-size: 0.8rem; text-decoration: none; }
+nav { display: flex; gap: 12px; }
+nav a { color: var(--dim); text-decoration: none; padding: 4px 2px; border-bottom: 2px solid transparent; }
+nav a[aria-current="page"] { color: var(--ink); border-color: var(--ember); }
+.status { margin: 0 auto 0 0; color: var(--dim); font-size: 0.9rem; }
+button { font: inherit; color: var(--ink); background: #2a1d30; border: 1px solid #4a3550; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ghost); outline-offset: 2px; }
+.split { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+.screen-col { min-height: 0; }
+iframe { border: 0; width: 100%; height: 100%; background: #07040a; }
+.phones-col { overflow: auto; padding: 12px; border-left: 1px solid #2a1c30; background: #0d0811; }
+.hint { margin: 0 0 12px; color: var(--dim); font-size: 0.85rem; line-height: 1.45; }
+.phones { display: grid; gap: 14px; justify-items: center; }
+.phone { width: 330px; }
+.phone iframe { height: 560px; border: 2px solid #4a3550; border-radius: 22px; }
+.phone-label { margin: 0 0 4px; color: var(--dim); font-size: 0.8rem; display: flex; justify-content: space-between; }
+@media (max-width: 900px) {
+  body { grid-template-rows: auto; }
+  .split { grid-template-columns: 1fr; }
+  .screen-col iframe { height: 70vh; }
+  .phones-col { border-left: 0; border-top: 1px solid #2a1c30; }
+}

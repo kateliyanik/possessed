@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POSSESSED: try it on one computer</title>
+  <link rel="stylesheet" href="/landing/try/try.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="home" href="/">POSSESSED</a>
+    <nav aria-label="App">
+      <a id="linkBoard" href="/try/?app=spirit-board">Spirit Board</a>
+      <a id="linkTalk" href="/try/?app=possessed-talk">Possessed Talk</a>
+    </nav>
+    <p id="status" class="status" role="status" aria-live="polite">Opening a room…</p>
+    <button id="addPhone" type="button" disabled>Add a virtual phone</button>
+  </header>
+  <main class="split">
+    <section class="screen-col" aria-label="The shared screen">
+      <iframe id="screen" title="The shared screen"></iframe>
+    </section>
+    <section class="phones-col" aria-label="Virtual phones">
+      <p class="hint" id="hint">Each phone below is a separate phone in the room. Add two or three, then use them: drag on the touch pad, tap answers, send ghosts. This is touch only; on a real phone, tilt and shake work too.</p>
+      <div id="phones" class="phones"></div>
+    </section>
+  </main>
+  <script type="module" src="/landing/try/try.js"></script>
+</body>
+</html>

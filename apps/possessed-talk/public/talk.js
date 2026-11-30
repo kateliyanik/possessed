@@ -17,6 +17,7 @@ let revealedAt = -1; // the slide whose first vote has already played its tone
 const MAX_CANDLES = 30;
 const ACTIVE_MS = 800; // a phone counts as active this long after its last input
 const REJOIN_MS = 2500; // a rejoined candle flickers this long
+const TAKING_PART_MS = 5000; // a phone is taking part this long after its last input
 let boxOpen = false; // the speaker opened the question box (Q)
 let shown = null; // the approved question on screen, or null
 const KIND_LABEL = { slide: 'Slide', poll: 'Poll', scale: 'Confidence', ask: 'Questions' };
@@ -167,6 +168,12 @@ function updateCandles() {
     el.classList.toggle('rejoin', rejoin);
     el.classList.toggle('idle', !active && !rejoin);
   }
+  // How much of the room is taking part: real state, not decoration.
+  const online = [...byId.values()].filter((p) => p.online);
+  const taking = online.filter((p) => now - p.lastInputAt < TAKING_PART_MS).length;
+  $('presence').style.width = online.length ? `${Math.round((taking / online.length) * 100)}%` : '0%';
+  $('presenceText').textContent =
+    online.length === 0 ? 'Nobody is taking part yet' : `${taking} of ${online.length} ${online.length === 1 ? 'phone' : 'phones'} taking part`;
 }
 setInterval(updateCandles, 150);
 // ---------- ghosts (Req 4) ----------
@@ -476,5 +483,5 @@ document.addEventListener('keydown', (e) => {
   }
 });
 // A hook for the browser test.
-window.__talk = { index: () => index, ui: currentUi, deckName: () => deckName, results: () => lastResults, questions: () => ({ waiting: queue.list(), shown, box: questionBoxActive() }), sound: () => ({ muted: sound.muted, played: sound.played }), candles: () => ({ lit: candles.size, active: [...candles.values()].filter((e) => e.classList.contains('active')).length }), ghosts: () => ({ ...ghostStats.stats(), live: limiter.live.length }) };
+window.__talk = { index: () => index, ui: currentUi, deckName: () => deckName, results: () => lastResults, questions: () => ({ waiting: queue.list(), shown, box: questionBoxActive() }), sound: () => ({ muted: sound.muted, played: sound.played }), candles: () => ({ presence: $('presenceText').textContent, lit: candles.size, active: [...candles.values()].filter((e) => e.classList.contains('active')).length }), ghosts: () => ({ ...ghostStats.stats(), live: limiter.live.length }) };
 loadDeck();

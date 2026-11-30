@@ -1,0 +1,9 @@
+node_modules
+.git
+.kiro
+docs
+test
+power
+*.md
+!README.md
+Rules*
