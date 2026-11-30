@@ -1,6 +1,7 @@
 // PossessionKit wire protocol. Pure module: shared by the server and browsers.
 // Every client message passes through parseClientMessage before it is used.
 
+import { cleanText } from './text.js';
 export const PROTOCOL_VERSION = 1;
 
 export const LIMITS = Object.freeze({
@@ -18,6 +19,10 @@ export const LIMITS = Object.freeze({
   screenRatePerSecond: 40,
   // Multiple-choice questions offer at most this many options.
   maxOptions: 8,
+  // A question typed on a phone (Possessed Talk), in characters.
+  maxQuestion: 120,
+  // A tap may carry a ghost kind 0..maxGhostKinds-1 (Possessed Talk).
+  maxGhostKinds: 3,
   maxRound: 2 ** 31 - 1,
 });
 
@@ -28,7 +33,7 @@ export const ALLOWED = Object.freeze({
   screen: Object.freeze(['state', 'ping']),
   phone: Object.freeze(['input', 'stats', 'ping']),
 });
-export const INPUT_KINDS = Object.freeze(['tilt', 'tap', 'shake', 'choice']);
+export const INPUT_KINDS = Object.freeze(['tilt', 'tap', 'shake', 'choice', 'ask']);
 export const DEVICES = Object.freeze(['ios', 'android', 'desktop', 'sim', 'other']);
 
 // Room codes avoid I and O so they cannot be misread as 1 and 0.
@@ -142,6 +147,19 @@ function parseInput(data) {
     if (!Number.isInteger(data.r) || data.r < 0 || data.r > LIMITS.maxRound) return fail('bad_round');
     msg.o = data.o;
     msg.r = data.r;
+  } else if (data.kind === 'tap') {
+    // The kind is optional. Like an option index it is not clamped: a wrong
+    // value must not turn into a different kind of ghost.
+    if (data.k !== undefined) {
+      if (!Number.isInteger(data.k) || data.k < 0 || data.k >= LIMITS.maxGhostKinds) return fail('bad_ghost');
+      msg.k = data.k;
+    }
+  } else if (data.kind === 'ask') {
+    // Free text from a phone: cleaned and bounded here, so nothing after this
+    // point sees control or direction-override characters.
+    const text = cleanText(data.text, LIMITS.maxQuestion);
+    if (text === '') return fail('bad_ask');
+    msg.text = text;
   }
   return ok(msg);
 }

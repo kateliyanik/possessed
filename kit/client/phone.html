@@ -54,10 +54,21 @@
       <p class="hint" id="choiceHint">Tap an answer. You can change it.</p>
     </section>
 
+    <!-- Ask: a typed question for the screen. -->
+    <section id="ask" class="panel" hidden>
+      <form id="askForm" class="ask" autocomplete="off">
+        <label for="askText" class="hint">Your question (anonymous)</label>
+        <textarea id="askText" rows="3" maxlength="120" enterkeyhint="send"></textarea>
+        <button id="askSend" class="big" type="submit">Send question</button>
+      </form>
+      <p class="hint" id="askHint" role="status" aria-live="polite">The presenter chooses which questions to show.</p>
+    </section>
     <!-- Tap. -->
     <section id="tap" class="panel" hidden>
       <button id="tapBtn" class="big round" type="button">Tap</button>
-      <p class="hint">Tap when the screen tells you to.</p>
+      <!-- When the screen names ghost kinds, one button per kind replaces the single Tap. -->
+      <div id="ghostBtns" class="ghosts" role="group" aria-label="Ghosts" hidden></div>
+      <p class="hint" id="tapHint">Tap when the screen tells you to.</p>
     </section>
 
     <!-- Shake, with tapping fast as the touch alternative. -->

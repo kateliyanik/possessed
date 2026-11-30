@@ -124,7 +124,8 @@ Open notes:
 - [x] Phone UI for the app (the generic kit phone page, with prompts set by the screen). Real-room tuning (task 6) is still yours.
 
 ## Pit Stop 4: Possessed Talk
-- [ ] Spec in `.kiro/specs/possessed-talk/`.
+- [x] Spec in `.kiro/specs/possessed-talk/` (requirements, design, tasks; the four open decisions were settled on 26 Nov and are recorded in design.md).
+- [x] Kit support for the app: `ask` input, tilt voting with a 0.8 s hold, ghost kinds (`k` on `tap`), phone ask box and ghost buttons. Pure logic (`logic.js`) with property tests. Spec tasks 1 to 3 done.
 - [ ] Presenter screen with slides, tilt voting, confidence scale, ghost reactions.
 - [ ] Anonymous questions, with presenter approval before display.
 
@@ -161,3 +162,4 @@ Open notes:
 | 26 Nov 2026 | Pit Stop 2 done (ahead of the real-phone test). Reconnect property test found and shrank a real bug (older reconnecting tab lost its vote); fixed with connection epochs. Added choice/tap/shake, screen-chosen phone controls, touch-first option, headless Chrome test. 62 unit/integration tests + 25 browser checks pass. | Run the Pit Stop 1 real-phone test (now also covers choice/tap/shake). If it passes, start Pit Stop 3 (Spirit Board). Pit Stop 3 can start before the test, but its tilt feel depends on the result. |
 | 26 Nov 2026 | Pit Stop 1 real-phone test: **PASS** (iPhone + Android, 14 min, 1 automatic rejoin, median round trip 116 ms). The test ran on the Pit Stop 1 page, so the Pit Stop 2 controls are still untested on real phones. | Start Pit Stop 3: write the Spirit Board spec. |
 | 26 Nov 2026 | Pit Stop 3 build done: Spirit Board spec, pure logic with property tests, screen page (board, phases, candles, agreement meter, URL tuning), generated sound, browser test (30 checks). Kit gained `coherence()` and `lastJoinAt`. 79 tests + 25 smoke + 30 Spirit Board browser checks pass. Android re-check of choice/tap/shake passed. | Real-room test of the Spirit Board with 3+ people on real phones (also try choice/tap/shake and a Wi-Fi drop on an iPhone), listen to the sound, tune `accel`, `friction`, `assist`, `dwell`. Then start Pit Stop 4: Possessed Talk spec. |
+| 26 Nov 2026 | Pit Stop 4 started. Kit: `ask` input kind, `tilt-choice.js` with held-tilt voting (phone page), ghost kinds on `tap`, phone ask box and ghost buttons, Requirement 3.1 updated. App: `logic.js` (deck validation, poll and scale results, ghost limiter, question queue) with property tests. Decisions: touch-only scale, three ghost kinds, short generated sounds with mute, keyboard-only remote. A browser test caught a hold bug (a held-still phone never voted); fixed with a timer. 116 unit/integration tests, 28 smoke checks and 30 Spirit Board checks pass. | Spec task 4: the Possessed Talk screen page (layout, demo deck, slides, poll and scale bars, ghosts, question panel, candles and QR, sounds). Then task 5 (browser test). |

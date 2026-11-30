@@ -110,6 +110,11 @@ button:focus-visible { outline: 3px solid var(--ghost); outline-offset: 2px; }
   padding: 14px 16px;
   overflow-wrap: anywhere;
 }
+.option .arrow { display: inline-block; width: 1.6em; color: var(--ember); font-weight: 700; }
+.option.aimed {
+  border-color: var(--ember);
+  background: linear-gradient(90deg, rgba(255, 138, 61, 0.35) calc(var(--hold, 0) * 100%), #241828 calc(var(--hold, 0) * 100%));
+}
 .option[aria-pressed="true"] {
   background: #173a35;
   border-color: var(--ghost);
@@ -117,6 +122,33 @@ button:focus-visible { outline: 3px solid var(--ghost); outline-offset: 2px; }
 }
 .option[aria-pressed="true"]::after { content: "  ✓"; color: var(--ghost); }
 
+.ask { display: grid; gap: 10px; width: 100%; max-width: 26rem; text-align: left; }
+.ask textarea {
+  font: inherit;
+  font-size: 1rem; /* 16px or more stops iOS zooming the page on focus */
+  color: var(--ink);
+  background: #1a1220;
+  border: 1px solid #4a3550;
+  border-radius: 12px;
+  padding: 12px;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ask textarea:focus-visible { outline: 3px solid var(--ghost); outline-offset: 2px; }
+.ghosts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 26rem; }
+.ghost-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 12px 6px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.ghost-icon { font-size: 2rem; line-height: 1; }
+.ghost-btn.pulse { animation: pulse 0.25s ease-out; }
 .round {
   width: min(64vw, 240px);
   height: min(64vw, 240px);
@@ -160,6 +192,6 @@ footer { display: flex; justify-content: space-between; font-size: 0.8rem; color
 
 @media (prefers-reduced-motion: reduce) {
   .big { box-shadow: none; }
-  .breath, .round.pulse { animation: none; }
+  .breath, .round.pulse, .ghost-btn.pulse { animation: none; }
   .level { transition: none; }
 }

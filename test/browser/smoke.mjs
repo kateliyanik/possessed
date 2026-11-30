@@ -208,12 +208,28 @@ try {
   const released = await waitFor(async () => (await screen.eval('window.__possessed.tilt()')).n === 1, { timeout: 4000 });
   check('lifting the finger stops counting phone 2 (stale window)', Boolean(released));
 
-  // Choice mode.
+  // Choice mode. Phone 1 is level first: its first reading in choice mode is
+  // taken as "level", as on a real phone held flat.
+  await phone1.s('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: 0, gamma: 0 });
+  await sleep(200);
   await screen.click('[data-mode="choice"]');
   const opts = await waitFor(async () => (await phone2.visible('choice')) && (await phone2.eval('document.querySelectorAll("#options button").length')));
   check('screen switches phones to choice mode', opts === 3, `${opts} options`);
   check('phone shows the screen\'s question', (await phone2.text('prompt')) === 'Where should the spirit go next?');
   await waitFor(() => phone1.visible('choice'));
+  // Tilt voting: level first (calibrates), then tilt right and hold. With
+  // three options, right is the second answer.
+  await sleep(300);
+  await phone1.s('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: 0, gamma: 20 });
+  const aimedOk = await waitFor(() => phone1.eval('document.querySelector("#options button:nth-child(2)").classList.contains("aimed")'), { timeout: 2000 });
+  check('tilting towards an answer highlights it', Boolean(aimedOk));
+  const tiltVote = await waitFor(async () => {
+    const t = await screen.eval('window.__possessed.tally()');
+    return t.total === 1 && t.counts[1] === 1 ? t : null;
+  }, { timeout: 4000 });
+  check('holding the tilt votes for it', Boolean(tiltVote), JSON.stringify(tiltVote?.counts));
+  check('the phone confirms the vote', /^Your vote: /.test(await phone1.text('choiceHint')));
+  await phone1.s('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: 0, gamma: 0 });
   await phone1.click('#options button:nth-child(2)');
   await phone2.click('#options button:nth-child(2)');
   let tally = await waitFor(async () => {

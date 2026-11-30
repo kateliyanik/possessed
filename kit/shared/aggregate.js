@@ -49,6 +49,10 @@ export function createAggregator({ staleMs = DEFAULT_STALE_MS } = {}) {
       if (!Number.isInteger(input.o) || input.o < 0 || !Number.isInteger(input.r)) return false;
       // A vote stands until the player changes it, leaves, or a new round starts.
       e.choice = { o: input.o, r: input.r };
+    } else if (input.kind === 'ask') {
+      // Nothing to store: a question is an event, not state. Passing the
+      // sequence check above is what stops a replayed question counting twice.
+      if (typeof input.text !== 'string' || input.text === '') return false;
     } else {
       return false;
     }

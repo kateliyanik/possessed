@@ -12,11 +12,12 @@ import { createPhone } from './phone-sdk.js';
 import { motionSupported, requestMotionPermission, startShake, startTilt } from './motion.js';
 import { clamp, normalizeRoomCode } from '../shared/protocol.js';
 import { DEFAULT_UI, parseUi } from '../shared/ui.js';
+import { createHold, tiltChoice } from '../shared/tilt-choice.js';
 
 const $ = (id) => document.getElementById(id);
 const room = normalizeRoomCode(new URLSearchParams(location.search).get('room'));
 const PREF_KEY = 'possessed.method';
-const SECTIONS = ['start', 'tilt', 'pad', 'choice', 'tap', 'shake', 'wait', 'stopped'];
+const SECTIONS = ['start', 'tilt', 'pad', 'choice', 'ask', 'tap', 'shake', 'wait', 'stopped'];
 
 let phone = null;
 let ui = { ...DEFAULT_UI };
@@ -25,6 +26,10 @@ let started = false;
 let stopped = false;
 let permission = { tilt: 'unsupported', shake: 'unsupported' };
 let tiltSensor = null;
+let tiltFor = null; // 'tilt' (steer the crowd dot) or 'choice' (aim at an answer)
+const hold = createHold();
+let aimed = -1;
+let lastChoiceKey = '';
 let shakeSensor = null;
 let myVote = { round: -1, o: -1 };
 let wakeLock = null;
@@ -90,7 +95,9 @@ document.addEventListener('visibilitychange', () => {
 // ---------- sensors ----------
 
 function ensureTilt() {
+  if (tiltSensor && tiltFor !== 'tilt') stopTilt();
   if (tiltSensor) return;
+  tiltFor = 'tilt';
   let calibrated = false;
   tiltSensor = startTilt({
     onTilt({ x, y }) {
@@ -112,6 +119,57 @@ function ensureTilt() {
 function stopTilt() {
   tiltSensor?.stop();
   tiltSensor = null;
+  tiltFor = null;
+  clearInterval(holdTimer);
+  holdTimer = null;
+  hold.reset();
+  aimed = -1;
+}
+// In a 2 to 4 option question, tilting towards an answer highlights it and
+// holding it votes. Tapping an answer always works too.
+const ARROWS = { 2: ['←', '→'], 3: ['↑', '→', '←'], 4: ['↑', '→', '↓', '←'] };
+let lastTilt = { x: 0, y: 0 };
+let holdTimer = null;
+// Reads the latest tilt and updates the highlight and the hold. It runs on
+// every sensor reading and on a timer, so a phone held perfectly still (some
+// browsers then stop sending readings) still completes its hold.
+function choiceTick() {
+  if (tiltFor !== 'choice') return;
+  const now = performance.now();
+  aimed = tiltChoice(lastTilt.x, lastTilt.y, ui.options.length);
+  const cast = hold.update(aimed, now);
+  markAimed(hold.progress(now));
+  if (cast !== -1) vote(cast);
+}
+function ensureChoiceTilt() {
+  if (tiltSensor && tiltFor !== 'choice') stopTilt();
+  if (tiltSensor) return;
+  tiltFor = 'choice';
+  lastTilt = { x: 0, y: 0 };
+  let calibrated = false;
+  tiltSensor = startTilt({
+    onTilt({ x, y }) {
+      if (!calibrated) {
+        calibrated = true;
+        tiltSensor.calibrate();
+        return;
+      }
+      lastTilt = { x, y };
+      choiceTick();
+    },
+    onNoData() {
+      useTouch('This browser sends no motion data, so touch controls are on.');
+    },
+  });
+  holdTimer = setInterval(choiceTick, 100);
+}
+function markAimed(progress) {
+  const buttons = $('options').children;
+  for (let i = 0; i < buttons.length; i++) {
+    const on = i === aimed;
+    buttons[i].classList.toggle('aimed', on);
+    buttons[i].style.setProperty('--hold', on ? String(progress) : '0');
+  }
 }
 
 function ensureShake() {
@@ -167,15 +225,37 @@ function render() {
         show('pad');
       }
       break;
-    case 'choice':
+    case 'choice': {
+      stopShake();
+      // A new question starts with no highlight.
+      const key = `${ui.round}:${ui.options.join('\u0000')}`;
+      const tiltable = method === 'motion' && ui.options.length >= 2 && ui.options.length <= 4;
+      if (tiltable) {
+        if (key !== lastChoiceKey) {
+          hold.reset();
+          aimed = -1;
+        }
+        ensureChoiceTilt();
+      } else {
+        stopTilt();
+      }
+      lastChoiceKey = key;
+      renderOptions();
+      $('choiceHint').textContent = tiltable
+        ? 'Tilt towards an answer and hold, or tap it. You can change it.'
+        : 'Tap an answer. You can change it.';
+      show('choice');
+      break;
+    }
+    case 'ask':
       stopTilt();
       stopShake();
-      renderOptions();
-      show('choice');
+      show('ask');
       break;
     case 'tap':
       stopTilt();
       stopShake();
+      renderGhosts();
       show('tap');
       break;
     case 'shake':
@@ -197,18 +277,29 @@ function renderOptions() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'option';
-    b.textContent = label; // text from the screen is never parsed as HTML
+    const arrow = method === 'motion' ? ARROWS[ui.options.length]?.[i] : undefined;
+    if (arrow) {
+      const a = document.createElement('span');
+      a.className = 'arrow';
+      a.setAttribute('aria-hidden', 'true');
+      a.textContent = arrow;
+      b.append(a);
+    }
+    const t = document.createElement('span');
+    t.textContent = label; // text from the screen is never parsed as HTML
+    b.append(t);
     b.setAttribute('aria-pressed', String(myVote.round === ui.round && myVote.o === i));
     b.addEventListener('click', () => vote(i));
     return b;
   });
   box.replaceChildren(...buttons);
+  markAimed(0);
 }
 
 function vote(i) {
   if (phone.choice(i, ui.round)) {
     myVote = { round: ui.round, o: i };
-    $('choiceHint').textContent = 'Answer sent. You can change it.';
+    $('choiceHint').textContent = `Your vote: ${ui.options[i]}. You can change it.`;
     buzz(15);
   } else {
     $('choiceHint').textContent = 'Not sent: reconnecting. Tap again in a moment.';
@@ -254,6 +345,24 @@ function padUp(ev) {
 pad.addEventListener('pointerup', padUp);
 pad.addEventListener('pointercancel', padUp);
 
+// ---------- ask (typed question; touch and keyboard only) ----------
+$('askForm').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const box = $('askText');
+  const text = box.value.trim();
+  if (text === '') {
+    $('askHint').textContent = 'Type a question first.';
+    return;
+  }
+  // The server cleans and bounds the text again; this is only for the sender.
+  if (phone.ask(text)) {
+    box.value = '';
+    $('askHint').textContent = 'Question sent. You can send another.';
+    buzz(15);
+  } else {
+    $('askHint').textContent = 'Not sent: reconnecting. Your text is kept; tap Send again in a moment.';
+  }
+});
 // ---------- tap ----------
 
 function pulse(el) {
@@ -266,6 +375,38 @@ function onTap() {
   phone.tap();
   pulse($('tapBtn'));
   buzz(10);
+}
+// With ghost kinds, one button per kind; each tap carries its kind (k).
+const GHOSTS = ['👏', '😂', '😱'];
+function renderGhosts() {
+  const kinds = ui.options;
+  $('tapBtn').hidden = kinds.length > 0;
+  $('ghostBtns').hidden = kinds.length === 0;
+  $('tapHint').textContent = kinds.length > 0 ? 'Tap a ghost to send it to the screen.' : 'Tap when the screen tells you to.';
+  const buttons = kinds.map((label, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ghost-btn';
+    const icon = document.createElement('span');
+    icon.className = 'ghost-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = GHOSTS[k] || '👻';
+    const t = document.createElement('span');
+    t.textContent = label; // text from the screen is never parsed as HTML
+    b.append(icon, t);
+    const send = () => {
+      phone.tap(k);
+      pulse(b);
+      buzz(10);
+    };
+    // pointerdown reacts at once; click covers keyboards and switch access.
+    b.addEventListener('pointerdown', send);
+    b.addEventListener('click', (ev) => {
+      if (ev.detail === 0) send();
+    });
+    return b;
+  });
+  $('ghostBtns').replaceChildren(...buttons);
 }
 // pointerdown reacts at once; click covers keyboards and switch access.
 $('tapBtn').addEventListener('pointerdown', onTap);

@@ -1,0 +1,30 @@
+# Tasks: Possessed Talk
+
+- [x] 1. Kit: `ask` input kind, protocol first (Req 5.2, 8.1)
+  - [x] 1.1 Move `cleanText` to `kit/shared/text.js`; `ui.js` and `protocol.js` import it
+  - [x] 1.2 `parseInput` accepts `ask` with a cleaned `text` of 1–120 characters; add `ask` to `INPUT_KINDS`
+  - [x] 1.3 Tests in `test/protocol.test.js`, including a property test that arbitrary input never throws and text is always bounded and clean
+  - [x] 1.4 Server integration test: a phone's question reaches the screen only; a screen cannot send `ask`
+- [x] 2. Kit: phone controls
+  - [x] 2.1 `ui.js`: add mode `ask` (prompt only); tests
+  - [x] 2.2 Phone page: text box and send button for `ask`; confirmation text; touch only
+  - [x] 2.3 `kit/shared/tilt-choice.js` with property tests
+  - [x] 2.4 Phone page: in `choice` mode with 2–4 options, tilt highlights and a 0.8 s hold votes; confirmation text; browser test in the smoke test
+  - [x] 2.5 Protocol first: `tap` accepts an optional integer `k` (0 to 2), out of range rejected; tests including a property test
+  - [x] 2.6 `ui.js`: `tap` mode keeps up to three option labels; phone page shows one button per label and sends `k`; tests
+- [x] 3. Pure logic in `logic.js`
+  - [x] 3.1 Deck validation (kinds, limits, name rule)
+  - [x] 3.2 Poll and scale results
+  - [x] 3.3 Ghost limiter
+  - [x] 3.4 Question queue (limits, merge, no phone id in output)
+  - [x] 3.5 Property tests for all of the above (`test/talk.test.js`)
+- [ ] 4. Screen page
+  - [ ] 4.1 Layout, demo deck, slide navigation, slide memory (Req 1)
+  - [ ] 4.2 Poll and scale views with live bars and "N of M have answered" (Req 2, 3, 7.2)
+  - [ ] 4.3 Ghosts over the slide, three kinds, mood mix (Req 4)
+  - [ ] 4.7 Generated sounds on approved question and poll reveal; `M` mutes (Req 4.6)
+  - [ ] 4.4 Question panel and approved-question overlay (Req 5)
+  - [ ] 4.5 Phone controls per slide, broadcast on change and on room (Req 6)
+  - [ ] 4.6 Candles and QR (Req 7)
+- [ ] 5. Browser test for the app (`test/browser/possessed-talk.mjs`)
+- [ ] 6. Real-room test with 5+ people (human)

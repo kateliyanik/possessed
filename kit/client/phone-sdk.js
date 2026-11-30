@@ -98,14 +98,21 @@ export function createPhone({ room, onState = () => {}, onStatus = () => {}, onS
     lastSent = null;
   }
 
-  function tap() {
-    socket.send({ t: 'input', kind: 'tap', seq: next() });
+  // k is an optional ghost kind (0..2); without it the tap is a plain tap.
+  function tap(k) {
+    const msg = { t: 'input', kind: 'tap', seq: next() };
+    if (Number.isInteger(k)) msg.k = k;
+    socket.send(msg);
   }
 
   function shake(v) {
     socket.send({ t: 'input', kind: 'shake', seq: next(), v: round(v) });
   }
 
+  // Send a typed question. The server cleans and bounds the text.
+  function ask(text) {
+    return socket.send({ t: 'input', kind: 'ask', seq: next(), text });
+  }
   // Vote for option o in round r of a multiple-choice question.
   function choice(o, r) {
     return socket.send({ t: 'input', kind: 'choice', seq: next(), o, r });
@@ -127,6 +134,7 @@ export function createPhone({ room, onState = () => {}, onStatus = () => {}, onS
     tap,
     shake,
     choice,
+    ask,
     stats: () => ({ rtt, hz }),
     close() {
       clearInterval(sendTimer);

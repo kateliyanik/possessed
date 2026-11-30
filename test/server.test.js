@@ -167,6 +167,46 @@ test('roles are enforced: phones cannot send state, screens cannot send input', 
   s.close();
 });
 
+test('a question goes to the screen only, cleaned; a screen cannot send one', async () => {
+  const { s, welcome } = await openScreen();
+  const a = await openPhone(welcome.room, 'askA');
+  const b = await openPhone(welcome.room, 'askB');
+  await a.next('welcome');
+  await b.next('welcome');
+  await s.next('joined');
+  await s.next('joined');
+  a.send({ t: 'input', kind: 'ask', seq: 1, text: ' Is\u202E this  safe?\u0000 ' });
+  const q = await s.next('input');
+  assert.equal(q.kind, 'ask');
+  assert.equal(q.text, 'Is this safe?');
+  assert.equal(q.id, 'askA');
+  // The other phone is never sent it.
+  await new Promise((r) => setTimeout(r, 150));
+  assert.ok(!b.queued().some((m) => m.t === 'input'));
+  a.send({ t: 'input', kind: 'ask', seq: 2, text: '   ' });
+  assert.equal((await a.next('error')).error, 'bad_ask');
+  s.send({ t: 'input', kind: 'ask', seq: 1, text: 'from the screen' });
+  assert.equal((await s.next('error')).error, 'not_allowed');
+  a.close();
+  b.close();
+  s.close();
+});
+test('a ghost kind reaches the screen; a bad kind is an error and nothing is relayed', async () => {
+  const { s, welcome } = await openScreen();
+  const a = await openPhone(welcome.room, 'ghostA');
+  await a.next('welcome');
+  await s.next('joined');
+  a.send({ t: 'input', kind: 'tap', seq: 1, k: 2 });
+  const g = await s.next('input');
+  assert.equal(g.kind, 'tap');
+  assert.equal(g.k, 2);
+  a.send({ t: 'input', kind: 'tap', seq: 2, k: 3 });
+  assert.equal((await a.next('error')).error, 'bad_ghost');
+  await new Promise((r) => setTimeout(r, 150));
+  assert.ok(!s.queued().some((m) => m.t === 'input'));
+  a.close();
+  s.close();
+});
 test('bad messages get errors and do not crash the server', async () => {
   const c = client();
   await c.opened;

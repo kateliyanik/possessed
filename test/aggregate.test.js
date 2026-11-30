@@ -333,3 +333,21 @@ test('a replayed choice with a lower seq does not change the vote', () => {
   assert.equal(agg.accept('a', { kind: 'choice', seq: 4, o: 2, r: 1 }, 0), false);
   assert.deepEqual(agg.tally(1, 3).counts, [0, 1, 0]);
 });
+
+// ---------- ask (a question is an event; replays never count twice) ----------
+test('ask: accepted once; a replay or older sequence is ignored; blank text is rejected', () => {
+  const agg = createAggregator();
+  assert.equal(agg.accept('p1', { kind: 'ask', seq: 1, e: 1, text: 'Why?' }, 0), true);
+  assert.equal(agg.accept('p1', { kind: 'ask', seq: 1, e: 1, text: 'Why?' }, 10), false);
+  assert.equal(agg.accept('p1', { kind: 'ask', seq: 0, e: 1, text: 'Again?' }, 20), false);
+  assert.equal(agg.accept('p1', { kind: 'ask', seq: 2, e: 1, text: '' }, 30), false);
+  assert.equal(agg.accept('p1', { kind: 'ask', seq: 3, e: 1, text: 42 }, 40), false);
+  assert.equal(agg.accept('p1', { kind: 'ask', seq: 4, e: 1, text: 'Next?' }, 50), true);
+});
+test('ask does not change tilt, votes or taps', () => {
+  const agg = createAggregator();
+  agg.accept('p1', { kind: 'tilt', seq: 1, e: 1, x: 0.5, y: 0 }, 0);
+  agg.accept('p2', { kind: 'ask', seq: 1, e: 1, text: 'Hello?' }, 10);
+  assert.deepEqual({ x: agg.tilt(20).x, n: agg.tilt(20).n }, { x: 0.5, n: 1 });
+  assert.equal(agg.tally(0, 3).total, 0);
+});

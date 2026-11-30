@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
+import { LIMITS } from '../kit/shared/protocol.js';
 import { UI_LIMITS, UI_MODES, cleanText, parseUi } from '../kit/shared/ui.js';
 
 test('a choice ui keeps option positions', () => {
@@ -12,6 +13,20 @@ test('a choice with no options becomes a wait screen', () => {
   assert.equal(parseUi({ mode: 'choice', options: [] }).mode, 'wait');
 });
 
+test('an ask ui carries only a prompt and needs no options', () => {
+  assert.deepEqual(parseUi({ mode: 'ask', prompt: ' Ask us\nanything ', options: ['x'], round: 2 }), {
+    mode: 'ask',
+    prompt: 'Ask us anything',
+    options: [],
+    round: 2,
+  });
+});
+test('a tap ui keeps up to three ghost labels, and none means a plain tap', () => {
+  assert.deepEqual(parseUi({ mode: 'tap', prompt: 'Send a ghost', options: ['Cheer', '', 'Scared', 'Fourth'] }).options, ['Cheer', 'Kind 2', 'Scared']);
+  assert.deepEqual(parseUi({ mode: 'tap', prompt: 'x' }).options, []);
+  assert.deepEqual(parseUi({ mode: 'tap', options: 'nope' }).options, []);
+  assert.deepEqual(parseUi({ mode: 'shake', options: ['a'] }).options, []);
+});
 test('unknown modes and non-objects are rejected', () => {
   for (const bad of [null, undefined, 1, 'tilt', [], { mode: 'hack' }, { mode: '__proto__' }]) {
     assert.equal(parseUi(bad), null, JSON.stringify(bad));
@@ -48,6 +63,7 @@ test('PBT: parseUi never throws and always returns bounded, clean output', () =>
         assert.ok(UI_MODES.includes(ui.mode));
         assert.ok(Array.from(ui.prompt).length <= UI_LIMITS.prompt);
         assert.ok(ui.options.length <= UI_LIMITS.options);
+        if (ui.mode === 'tap') assert.ok(ui.options.length <= LIMITS.maxGhostKinds);
         for (const o of ui.options) {
           assert.equal(typeof o, 'string');
           assert.ok(o.length > 0 && Array.from(o).length <= UI_LIMITS.option);

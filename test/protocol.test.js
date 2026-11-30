@@ -100,7 +100,7 @@ test('PBT: the parser never throws on arbitrary input', () => {
 });
 
 test('PBT: accepted messages only contain known fields', () => {
-  const allowed = new Set(['t', 'role', 'room', 'key', 'playerId', 'device', 'kind', 'seq', 'x', 'y', 'v', 'o', 'r', 'c', 'data', 'rtt', 'hz']);
+  const allowed = new Set(['t', 'role', 'room', 'key', 'playerId', 'device', 'kind', 'seq', 'x', 'y', 'v', 'o', 'r', 'c', 'data', 'rtt', 'hz', 'text', 'k']);
   fc.assert(
     fc.property(
       fc.record({
@@ -108,7 +108,9 @@ test('PBT: accepted messages only contain known fields', () => {
         role: fc.constantFrom('screen', 'phone'),
         room: fc.constantFrom('ABCD', 'zzzz'),
         playerId: fc.constantFrom('p1', 'bad id'),
-        kind: fc.constantFrom('tilt', 'tap', 'shake', 'choice'),
+        kind: fc.constantFrom('tilt', 'tap', 'shake', 'choice', 'ask'),
+        text: fc.string(),
+        k: fc.oneof(fc.integer({ min: -2, max: 5 }), fc.constant(undefined), fc.string(), fc.constant(null)),
         o: fc.integer({ min: -2, max: 10 }),
         r: fc.integer({ min: -2, max: 10 }),
         seq: fc.nat(),
@@ -144,5 +146,63 @@ test('PBT: choice is accepted only for an in-range integer option and round, and
         assert.equal(res.msg.r, r);
       }
     }),
+  );
+});
+
+// ---------- ask (a typed question, Possessed Talk) ----------
+test('ask input: text is accepted, cleaned and carries only known fields', () => {
+  const r = parseClientMessage(enc({ t: 'input', kind: 'ask', seq: 1, text: '  Why\u202E is   the sky\u0000 blue?  ', evil: 'x' }));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.msg, { t: 'input', kind: 'ask', seq: 1, text: 'Why is the sky blue?' });
+});
+test('ask input: missing, non-string or blank text is rejected', () => {
+  for (const text of [undefined, null, 5, {}, [], '', '   ', '\u0000\u202E']) {
+    const r = parseClientMessage(enc({ t: 'input', kind: 'ask', seq: 1, text }));
+    assert.equal(r.ok, false, JSON.stringify(text));
+  }
+});
+test('ask input: long text is cut to the question limit without splitting emoji', () => {
+  const r = parseClientMessage(enc({ t: 'input', kind: 'ask', seq: 1, text: '👻'.repeat(500) }));
+  assert.equal(r.ok, true);
+  assert.ok(Array.from(r.msg.text).length <= LIMITS.maxQuestion);
+  assert.ok(!r.msg.text.includes('\ufffd'));
+});
+test('PBT: ask text is always clean and bounded, and the parser never throws', () => {
+  const unsafe = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/;
+  fc.assert(
+    fc.property(fc.oneof(fc.string({ maxLength: 400 }), fc.fullUnicodeString({ maxLength: 400 })), fc.nat(), (text, seq) => {
+      const r = parseClientMessage(enc({ t: 'input', kind: 'ask', seq, text }));
+      if (!r.ok) return;
+      assert.equal(r.msg.kind, 'ask');
+      assert.ok(r.msg.text.length > 0);
+      assert.ok(Array.from(r.msg.text).length <= LIMITS.maxQuestion);
+      assert.ok(!unsafe.test(r.msg.text));
+      assert.equal(r.msg.text, r.msg.text.trim());
+      assert.ok(!/\s{2,}/.test(r.msg.text));
+    }),
+  );
+});
+// ---------- tap with a ghost kind (Possessed Talk) ----------
+test('tap input: no kind stays a plain tap; a valid kind is kept', () => {
+  assert.deepEqual(parseClientMessage(enc({ t: 'input', kind: 'tap', seq: 1 })).msg, { t: 'input', kind: 'tap', seq: 1 });
+  for (let k = 0; k < LIMITS.maxGhostKinds; k++) {
+    assert.deepEqual(parseClientMessage(enc({ t: 'input', kind: 'tap', seq: 2, k })).msg, { t: 'input', kind: 'tap', seq: 2, k });
+  }
+});
+test('tap input: an out-of-range or non-integer kind is rejected, not clamped', () => {
+  for (const k of [-1, LIMITS.maxGhostKinds, 99, 1.5, '1', null, true, [], {}, 1e308]) {
+    assert.equal(parseClientMessage(enc({ t: 'input', kind: 'tap', seq: 1, k })).ok, false, JSON.stringify(k));
+  }
+});
+test('PBT: a tap is accepted with a kind only when the kind is a valid integer, and carries no other field', () => {
+  fc.assert(
+    fc.property(fc.anything(), fc.nat(), (k, seq) => {
+      const r = parseClientMessage(enc({ t: 'input', kind: 'tap', seq, k, evil: 'x' }));
+      const valid = Number.isInteger(k) && k >= 0 && k < LIMITS.maxGhostKinds;
+      const absent = k === undefined;
+      assert.equal(r.ok, valid || absent);
+      if (r.ok) assert.deepEqual(Object.keys(r.msg).sort(), valid ? ['k', 'kind', 'seq', 't'] : ['kind', 'seq', 't']);
+    }),
+    { numRuns: 500 },
   );
 });

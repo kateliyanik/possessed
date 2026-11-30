@@ -32,7 +32,7 @@ PossessionKit lets a group of people control one shared screen with their phones
 
 **User story:** As a participant, I want my input to count exactly as much as everyone else's, so the result belongs to the whole room.
 
-1. THE SYSTEM SHALL accept input kinds `tilt` (x, y in -1..1), `tap`, and `shake` (v in 0..1), each with an increasing sequence number.
+1. THE SYSTEM SHALL accept input kinds `tilt` (x, y in -1..1), `tap`, `shake` (v in 0..1), `choice` (option index `o` and round `r`, rejected when out of range rather than clamped) and `ask` (non-blank text, cleaned and cut to the question limit), each with an increasing sequence number. An `ask` is an event: the aggregator stores nothing for it, and a replayed or older sequence number is ignored.
 2. THE SYSTEM SHALL clamp numeric inputs to their allowed range.
 3. THE aggregator SHALL keep only the latest input for each player.
 4. THE aggregator SHALL ignore an input whose sequence number is not greater than the player's last accepted input.

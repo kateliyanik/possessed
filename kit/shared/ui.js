@@ -9,22 +9,14 @@
 // result, so text is cleaned and bounded here, and rendered with textContent.
 
 import { LIMITS } from './protocol.js';
+import { cleanText } from './text.js';
 
-export const UI_MODES = Object.freeze(['tilt', 'choice', 'tap', 'shake', 'wait']);
+export const UI_MODES = Object.freeze(['tilt', 'choice', 'tap', 'shake', 'ask', 'wait']);
 export const UI_LIMITS = Object.freeze({ prompt: 140, option: 40, options: LIMITS.maxOptions });
 
 export const DEFAULT_UI = Object.freeze({ mode: 'tilt', prompt: '', options: Object.freeze([]), round: 0 });
 
-// Control characters and bidirectional overrides can hide or reorder text.
-const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g;
-
-export function cleanText(value, max) {
-  if (typeof value !== 'string') return '';
-  const text = value.replace(UNSAFE, ' ').replace(/\s+/g, ' ').trim();
-  // Cut by code points so emoji are not split in half.
-  const chars = Array.from(text);
-  return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : text;
-}
+export { cleanText };
 
 // Returns a clean ui object, or null if the input is not a usable ui.
 export function parseUi(raw) {
@@ -44,6 +36,11 @@ export function parseUi(raw) {
     ui.options = list.map((o, i) => cleanText(o, UI_LIMITS.option) || `Option ${i + 1}`);
     // A question with no options cannot be answered.
     if (ui.options.length === 0) ui.mode = 'wait';
+  } else if (ui.mode === 'tap') {
+    // Optional labels for ghost kinds: button i sends a tap with k = i.
+    // With none, the phone shows one plain Tap button.
+    const list = Array.isArray(raw.options) ? raw.options.slice(0, LIMITS.maxGhostKinds) : [];
+    ui.options = list.map((o, i) => cleanText(o, UI_LIMITS.option) || `Kind ${i + 1}`);
   }
   return ui;
 }
