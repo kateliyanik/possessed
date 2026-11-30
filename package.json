@@ -15,7 +15,8 @@
     "test:browser": "node test/browser/smoke.mjs",
     "test:browser:spirit": "node test/browser/spirit-board.mjs",
     "test:browser:talk": "node test/browser/possessed-talk.mjs",
-    "sim": "node kit/tools/simulate.js"
+    "sim": "node kit/tools/simulate.js",
+    "mcp": "node power/mcp/server.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

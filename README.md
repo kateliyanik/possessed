@@ -15,6 +15,7 @@ Built for Kiroween 2026 (Skeleton Crew) with Kiro.
 | `kit/` | **PossessionKit**, the skeleton: room server, protocol, fair aggregation, phone and screen SDKs |
 | `apps/spirit-board/` | App 1: the room moves one planchette across a spirit board *(in progress)* |
 | `apps/possessed-talk/` | App 2: an audience steers a presentation *(in progress)* |
+| `power/` | The **PossessionKit Kiro power**: manifest, a generator skill, and a dependency-free MCP server with tools to validate an app manifest, simulate a crowd and measure fairness |
 | `.kiro/` | Specs, steering and hooks used to build this with Kiro |
 | `test/` | Property-based, integration and load tests |
 

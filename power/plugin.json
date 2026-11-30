@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "possessionkit",
+  "version": "0.1.0",
+  "description": "Build a new crowd experience on PossessionKit: phones scanned by QR code steer one shared screen, fairly, with no app install. Includes the architecture rules, a generator skill, and MCP tools that validate an app manifest, simulate a crowd and measure fairness.",
+  "author": {
+    "name": "Nikhil",
+    "url": "https://github.com/kateliyanik"
+  },
+  "keywords": [
+    "possessionkit",
+    "possessed",
+    "crowd",
+    "audience",
+    "phones",
+    "shared screen",
+    "qr code",
+    "tilt",
+    "shake",
+    "collective controller",
+    "kiroween"
+  ],
+  "homepage": "https://github.com/kateliyanik/possessed",
+  "repository": "https://github.com/kateliyanik/possessed",
+  "license": "MIT"
+}

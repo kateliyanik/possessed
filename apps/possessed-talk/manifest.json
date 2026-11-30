@@ -1,0 +1,12 @@
+{
+  "name": "possessed-talk",
+  "title": "Possessed Talk",
+  "summary": "An audience steers a talk with tilt or tap votes, ghost reactions and anonymous questions.",
+  "inputs": [{ "kind": "choice" }, { "kind": "tap" }, { "kind": "ask" }],
+  "phoneModes": ["choice", "tap", "ask", "wait"],
+  "aggregation": { "perPhone": "latest", "order": "independent" },
+  "broadcastsUiOnRoom": true,
+  "showsPhoneText": true,
+  "rendersPhoneText": "textContent",
+  "dependencies": []
+}

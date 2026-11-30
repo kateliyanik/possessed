@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Spec to tests",
+  "description": "When a requirements file changes, check that every new or changed requirement has a test, and run the property tests.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/specs/*/requirements.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A requirements file changed. 1) Find the requirements that are new or changed (use git diff). 2) For each, name the test that checks it: a property-based test for pure logic or fairness rules, an integration test for server behaviour, or a browser test for page behaviour. If none exists, say so and add the test or a task for it in that spec's tasks.md. 3) Run `npm test` and report any failure before doing anything else. Do not change code the user did not ask you to change."
+  }
+}

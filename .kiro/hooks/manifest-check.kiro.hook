@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "App manifest check",
+  "description": "When an app manifest changes, validate it with the PossessionKit MCP tool before anything else.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "apps/*/manifest.json"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "An app manifest changed. Call the PossessionKit MCP tool `validate_app_manifest` with the manifest's contents. Fix every error it reports in the manifest or, if the app really breaks the rule, in the app, before continuing. Then call `measure_fairness` and confirm every check passes. Report the result in one or two sentences."
+  }
+}

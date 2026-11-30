@@ -1,0 +1,11 @@
+{
+  "name": "spirit-board",
+  "title": "Spirit Board",
+  "summary": "The room's combined tilt moves one planchette across an original spirit board.",
+  "inputs": [{ "kind": "tilt", "touchAlternative": "touch-pad" }],
+  "phoneModes": ["tilt", "wait"],
+  "aggregation": { "perPhone": "latest", "order": "independent" },
+  "broadcastsUiOnRoom": true,
+  "showsPhoneText": false,
+  "dependencies": []
+}
