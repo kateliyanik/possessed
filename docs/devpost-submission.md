@@ -77,4 +77,4 @@ Everything in the repository was written during the Submission Period (the first
 Paste the contents of `docs/judge-instructions.md`.
 
 ## Images to upload (from `docs/screenshots/`)
-Landing page, Spirit Board with candles, Possessed Talk poll, Possessed Talk ghosts, the try-it page.
+Landing page, Spirit Board with candles, Possessed Talk poll, Possessed Talk ghosts, the try-it page, and for the Crew prize `crew-dashboard.png` (the Poltergeist page running inside Kiro Crew).

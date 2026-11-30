@@ -31,7 +31,7 @@ Legend: **[you]** only you can do it. **[done]** already in the repository.
 ## 4. Bonus prizes (optional; tick only the true ones)
 - [you] **Bonus Blog Prize:** write and publish a public blog post about Kiro and the project during the Submission Period, on a third-party blog platform. It must say it is written as part of the Kiroween 2026 hackathon. Give the URL.
 - [you] **Social Blitz:** a post that **starts with** `#KiroweenHackathon26`, shares your favourite thing about Kiro and how it changed the way you build. Give the link.
-- [done, tick it] **Best Kiro Crew App:** https://github.com/kateliyanik/possessed-poltergeist (public, MIT, newly created 30 Nov 2026, same GitHub account as the main repo). The description to paste is in `docs/devpost-submission.md`. Before you submit: enable the app in your Kiro Crew (`kirocrew app enable poltergeist`, trust it when asked), press Haunt now against the live URL, and check the page works; then tell Kiro what you saw.
+- [done, tick it] **Best Kiro Crew App:** https://github.com/kateliyanik/possessed-poltergeist (public, MIT, newly created 30 Nov 2026, same GitHub account as the main repo). The description to paste is in `docs/devpost-submission.md`. Done: it is enabled in your Crew and ran a haunting from the dashboard (screenshot in `docs/screenshots/crew-dashboard.png`). Still to see: the 08:30 morning report from the `poltergeist` agent.
 - [you] **Ghost of Kiroween Past:** only if you registered for Kiroween 2025.
 - [you] **Startup / Student:** only if they apply, with the details the rules ask for.
 

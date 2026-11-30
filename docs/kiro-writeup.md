@@ -4,7 +4,7 @@ POSSESSED is PossessionKit, a small template that turns a room of phones into on
 
 > **Check before pasting into Devpost** (facts only the builder knows):
 > - Which Kiro apps were used. This draft says Kiro IDE was used for the whole build and that the CLI, Web and Crew were not used for building. Change it if that is wrong.
-> - Poltergeist (the Kiro Crew app) is built and in its own repo. The write-up says it was scaffolded with `kirocrew app init` and installed into a running Crew gateway; it was **not** enabled or run inside the Crew dashboard. Change this if you enable it and see it work.
+> - Poltergeist (the Kiro Crew app) is built, enabled in your Crew and has run a haunting from the dashboard (your screenshot). The morning-report agent (08:30) has not been seen yet; check it tomorrow and adjust the Crew wording if it misbehaves.
 > - Whether the PossessionKit power imported cleanly in Kiro's Powers panel. This draft says it was built and tested outside Kiro; update it with the real result.
 
 ## At a glance
@@ -78,7 +78,7 @@ The PossessionKit power (`power/`) packages the architecture rules, a generator 
 
 The PossessionKit repository was built in Kiro IDE. We did not use Kiro Web to build it.
 
-Kiro Crew was used for a second, separate repository: [Poltergeist](https://github.com/kateliyanik/possessed-poltergeist), a Crew app. Crew's App Kit differs from the IDE in what it lets you ship: not just code but an agent, a skill, a scheduled job, a backend process and a dashboard page, packaged so the same agent that reads the report can also be told what each failure means. Poltergeist's one custom agent reads the latest and the previous nightly report and explains only what got worse. The app was checked by installing it into a running Crew gateway, which validated the manifest; it was not enabled and run inside the Crew dashboard in this build.
+Kiro Crew was used for a second, separate repository: [Poltergeist](https://github.com/kateliyanik/possessed-poltergeist), a Crew app. Crew's App Kit differs from the IDE in what it lets you ship: not just code but an agent, a skill, a scheduled job, a backend process and a dashboard page, packaged so the same agent that reads the report can also be told what each failure means. Poltergeist's one custom agent reads the latest and the previous nightly report and explains only what got worse. The app was checked by installing it into a running Crew gateway, which validated the manifest; it was then enabled in the Crew dashboard, where it ran a haunting of the deployed server (all ten checks passed; see `docs/screenshots/crew-dashboard.png`).
 
 ## Numbers
 
