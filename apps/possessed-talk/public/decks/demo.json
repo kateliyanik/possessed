@@ -1,0 +1,11 @@
+{
+  "title": "Possessed Talk demo",
+  "slides": [
+    { "kind": "slide", "title": "Possessed Talk", "text": "Scan the code. Your phone is your voice in this room. No app, no account." },
+    { "kind": "poll", "question": "What do you most want to see?", "options": ["A live demo", "How it was built", "How it stays fair", "Your questions"] },
+    { "kind": "scale", "question": "How sure are you that a room of phones can run a talk?" },
+    { "kind": "slide", "title": "One phone, one vote", "text": "Sending more messages or reconnecting gives you no extra say. Only your latest answer counts." },
+    { "kind": "ask", "prompt": "Ask the ghosts anything. The speaker chooses which questions to show." },
+    { "kind": "slide", "title": "Thank you", "text": "Send a ghost to say goodbye." }
+  ]
+}

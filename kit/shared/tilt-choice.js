@@ -10,6 +10,12 @@
 // Returns -1 when nothing is chosen: a small tilt, a direction the layout does
 // not use, an unsupported n, or a value that is not a finite number.
 // When |x| equals |y| the vertical direction wins, so the result is always the same.
+// The arrow shown beside each answer, in option order, for 2 to 4 options.
+export const TILT_ARROWS = Object.freeze({
+  2: Object.freeze(['←', '→']),
+  3: Object.freeze(['↑', '→', '←']),
+  4: Object.freeze(['↑', '→', '↓', '←']),
+});
 export const TILT_CHOICE_THRESHOLD = 0.45;
 const LAYOUTS = {
   2: { left: 0, right: 1 },

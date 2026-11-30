@@ -5,9 +5,11 @@ import fc from 'fast-check';
 import { createAggregator } from '../kit/shared/aggregate.js';
 import {
   DECK_LIMITS,
+  GHOST_KINDS,
   SCALE_LABELS,
   SLIDE_KINDS,
   createGhostLimiter,
+  createGhostStats,
   createQuestionQueue,
   isDeckName,
   pollResults,
@@ -15,6 +17,7 @@ import {
   validateDeck,
 } from '../apps/possessed-talk/public/logic.js';
 const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/;
+import { createSound } from '../apps/possessed-talk/public/sound.js';
 // ---------- deck ----------
 const goodDeck = () => ({
   title: 'My talk',
@@ -302,4 +305,43 @@ test('PBT: a single phone never has more than 3 questions waiting or two inside 
       },
     ),
   );
+});
+// ---------- ghost stats ----------
+test('ghost stats: totals, distinct phones and the mix of kinds; reset clears them', () => {
+  const g = createGhostStats();
+  g.add('a', 0);
+  g.add('a', 2);
+  g.add('b', 2);
+  g.add('c', undefined);
+  assert.deepEqual(g.stats(), { total: 4, phones: 3, kinds: [2, 0, 2] });
+  g.reset();
+  assert.deepEqual(g.stats(), { total: 0, phones: 0, kinds: [0, 0, 0] });
+});
+test('PBT: ghost stats add up, never exceed the number of senders, and expose no phone id', () => {
+  fc.assert(
+    fc.property(fc.array(fc.record({ p: fc.integer({ min: 0, max: 7 }), k: fc.oneof(fc.integer({ min: -3, max: 6 }), fc.constant(undefined)) }), { maxLength: 100 }), (events) => {
+      const g = createGhostStats();
+      for (const { p, k } of events) g.add(`PHONE#${p}`, k);
+      const s = g.stats();
+      assert.equal(s.total, events.length);
+      assert.equal(s.kinds.length, GHOST_KINDS.length);
+      assert.equal(s.kinds.reduce((a, b) => a + b, 0), s.total);
+      assert.equal(s.phones, new Set(events.map((e) => e.p)).size);
+      assert.ok(!JSON.stringify(s).includes('PHONE#'));
+    }),
+  );
+});
+// ---------- sound ----------
+test('sound: cues are recorded when on, skipped when muted, and nothing throws without audio support', () => {
+  const sound = createSound();
+  sound.unlock(); // no AudioContext in Node: must be a no-op
+  sound.approved();
+  sound.reveal();
+  assert.deepEqual(sound.played, ['approved', 'reveal']);
+  assert.equal(sound.setMuted(true), true);
+  sound.approved();
+  assert.deepEqual(sound.played, ['approved', 'reveal']);
+  assert.equal(sound.setMuted(false), false);
+  sound.approved();
+  assert.equal(sound.played.length, 3);
 });

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POSSESSED · Possessed Talk</title>
+  <link rel="stylesheet" href="talk.css">
+</head>
+<body>
+  <main class="stage">
+    <section class="slide-col">
+      <p id="deckError" class="deck-error" role="alert" hidden></p>
+      <article id="slide" class="slide" aria-live="polite">
+        <p id="slideKind" class="kind"></p>
+        <h1 id="slideTitle">Loading the talk…</h1>
+        <p id="slideText" class="slide-text"></p>
+        <ol id="slideOptions" class="slide-options" hidden></ol>
+        <p id="participation" class="participation" aria-live="off" hidden></p>
+      </article>
+      <div id="ghostLayer" class="ghost-layer" aria-hidden="true"></div>
+      <section id="mood" class="mood" aria-label="Room mood" hidden>
+        <p id="moodText" class="mood-text" aria-live="off"></p>
+        <div id="moodBar" class="mood-bar" aria-hidden="true"></div>
+      </section>
+      <div id="approved" class="approved" role="status" hidden>
+        <p class="approved-label">A question from the room</p>
+        <p id="approvedText" class="approved-text"></p>
+        <button id="dismiss" type="button">Dismiss <kbd>D</kbd></button>
+      </div>
+      <nav class="nav" aria-label="Slides">
+        <button id="prev" type="button">← Back</button>
+        <p id="slideCounter" class="counter" aria-live="off">– / –</p>
+        <button id="next" type="button" class="primary">Next →</button>
+      </nav>
+    </section>
+    <aside class="panel">
+      <p class="brand">POSSESSED · Possessed Talk</p>
+      <div class="join">
+        <img id="qr" alt="QR code to join with your phone" width="200" height="200">
+        <p class="code">Room <strong id="room">----</strong></p>
+        <p class="join-url" id="joinUrl"></p>
+      </div>
+      <p id="count" class="detail">0 phones connected</p>
+      <div id="candles" class="candles" role="img" aria-label="No candles lit"></div>
+      <button id="sound" type="button" aria-pressed="false">Sound: on <kbd>M</kbd></button>
+      <button id="qToggle" type="button" aria-pressed="false" aria-controls="qPanel">Question box <kbd>Q</kbd></button>
+      <section id="qPanel" class="questions" aria-label="Questions waiting" hidden>
+        <p id="qSummary" class="detail" aria-live="polite">No questions waiting</p>
+        <ol id="qList" class="q-list"></ol>
+        <button id="qClear" type="button">Clear all</button>
+      </section>
+      <p class="detail keys">Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd> change slide. <kbd>A</kbd> approve, <kbd>R</kbd> reject the first question.</p>
+    </aside>
+  </main>
+  <script type="module" src="talk.js"></script>
+</body>
+</html>

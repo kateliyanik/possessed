@@ -16,6 +16,8 @@ export const DECK_LIMITS = Object.freeze({
   maxOptions: 8,
   nameLength: 40,
 });
+// Ghost kinds, in the order phones send them as `k` (0, 1, 2).
+export const GHOST_KINDS = Object.freeze(['Cheer', 'Laugh', 'Scared']);
 export const SLIDE_KINDS = Object.freeze(['slide', 'poll', 'scale', 'ask']);
 // The five confidence levels, from "not at all sure" to "completely sure".
 export const SCALE_LABELS = Object.freeze(['Not at all sure', 'Not very sure', 'Somewhat sure', 'Quite sure', 'Completely sure']);
@@ -149,6 +151,30 @@ export function createGhostLimiter({ cooldownMs = 400, maxLive = 40 } = {}) {
     },
     get live() {
       return live.slice();
+    },
+  };
+}
+// Counts for the ghosts shown on one slide: how many, from how many phones,
+// and the mix of kinds (the room's mood). Phone ids stay inside; stats()
+// returns numbers only. Call reset() when the slide changes.
+export function createGhostStats() {
+  let total = 0;
+  let kinds = GHOST_KINDS.map(() => 0);
+  let senders = new Set();
+  return {
+    add(playerId, kind) {
+      const k = Number.isInteger(kind) && kind >= 0 && kind < GHOST_KINDS.length ? kind : 0;
+      total++;
+      kinds[k]++;
+      senders.add(playerId);
+    },
+    stats() {
+      return { total, phones: senders.size, kinds: kinds.slice() };
+    },
+    reset() {
+      total = 0;
+      kinds = GHOST_KINDS.map(() => 0);
+      senders = new Set();
     },
   };
 }

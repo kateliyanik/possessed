@@ -12,7 +12,7 @@ import { createPhone } from './phone-sdk.js';
 import { motionSupported, requestMotionPermission, startShake, startTilt } from './motion.js';
 import { clamp, normalizeRoomCode } from '../shared/protocol.js';
 import { DEFAULT_UI, parseUi } from '../shared/ui.js';
-import { createHold, tiltChoice } from '../shared/tilt-choice.js';
+import { TILT_ARROWS, createHold, tiltChoice } from '../shared/tilt-choice.js';
 
 const $ = (id) => document.getElementById(id);
 const room = normalizeRoomCode(new URLSearchParams(location.search).get('room'));
@@ -31,6 +31,11 @@ const hold = createHold();
 let aimed = -1;
 let lastChoiceKey = '';
 let shakeSensor = null;
+let shakeFor = null; // 'shake' (energy for the crowd) or 'tap' (a shake sends a ghost)
+let lastShakeGhost = 0;
+const SHAKE_GHOST_KIND = 2; // a shaken ghost is the scared one
+const SHAKE_GHOST_LEVEL = 0.5;
+const SHAKE_GHOST_GAP_MS = 600;
 let myVote = { round: -1, o: -1 };
 let wakeLock = null;
 
@@ -127,7 +132,6 @@ function stopTilt() {
 }
 // In a 2 to 4 option question, tilting towards an answer highlights it and
 // holding it votes. Tapping an answer always works too.
-const ARROWS = { 2: ['←', '→'], 3: ['↑', '→', '←'], 4: ['↑', '→', '↓', '←'] };
 let lastTilt = { x: 0, y: 0 };
 let holdTimer = null;
 // Reads the latest tilt and updates the highlight and the hold. It runs on
@@ -172,22 +176,33 @@ function markAimed(progress) {
   }
 }
 
-function ensureShake() {
+function ensureShake(forMode = 'shake') {
+  if (shakeSensor && shakeFor !== forMode) stopShake();
   if (shakeSensor) return;
+  shakeFor = forMode;
   shakeSensor = startShake({
     onShake(v) {
+      if (forMode === 'tap') {
+        // A shake sends one ghost, then waits, so shaking cannot flood the room.
+        const now = performance.now();
+        if (v >= SHAKE_GHOST_LEVEL && now - lastShakeGhost >= SHAKE_GHOST_GAP_MS && ui.options.length > SHAKE_GHOST_KIND) {
+          lastShakeGhost = now;
+          phone.tap(SHAKE_GHOST_KIND);
+          buzz(15);
+        }
+        return;
+      }
       sensorShake = v;
       phone.shake(v);
     },
   });
 }
-
 function stopShake() {
   shakeSensor?.stop();
   shakeSensor = null;
+  shakeFor = null;
   sensorShake = 0;
 }
-
 function useTouch(message) {
   method = 'touch';
   savePref();
@@ -254,13 +269,15 @@ function render() {
       break;
     case 'tap':
       stopTilt();
-      stopShake();
+      // With ghost kinds, shaking the phone also sends a ghost (Req 4.4).
+      if (method === 'motion' && permission.shake === 'granted' && ui.options.length > SHAKE_GHOST_KIND) ensureShake('tap');
+      else stopShake();
       renderGhosts();
       show('tap');
       break;
     case 'shake':
       stopTilt();
-      if (method === 'motion' && permission.shake === 'granted') ensureShake();
+      if (method === 'motion' && permission.shake === 'granted') ensureShake('shake');
       else stopShake();
       show('shake');
       break;
@@ -277,7 +294,7 @@ function renderOptions() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'option';
-    const arrow = method === 'motion' ? ARROWS[ui.options.length]?.[i] : undefined;
+    const arrow = method === 'motion' ? TILT_ARROWS[ui.options.length]?.[i] : undefined;
     if (arrow) {
       const a = document.createElement('span');
       a.className = 'arrow';
@@ -382,7 +399,13 @@ function renderGhosts() {
   const kinds = ui.options;
   $('tapBtn').hidden = kinds.length > 0;
   $('ghostBtns').hidden = kinds.length === 0;
-  $('tapHint').textContent = kinds.length > 0 ? 'Tap a ghost to send it to the screen.' : 'Tap when the screen tells you to.';
+  const canShake = shakeSensor && shakeFor === 'tap';
+  $('tapHint').textContent =
+    kinds.length > 0
+      ? canShake
+        ? `Tap a ghost, or shake your phone to send a ${kinds[SHAKE_GHOST_KIND].toLowerCase()} one.`
+        : 'Tap a ghost to send it to the screen.'
+      : 'Tap when the screen tells you to.';
   const buttons = kinds.map((label, k) => {
     const b = document.createElement('button');
     b.type = 'button';

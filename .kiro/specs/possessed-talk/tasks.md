@@ -12,19 +12,20 @@
   - [x] 2.4 Phone page: in `choice` mode with 2–4 options, tilt highlights and a 0.8 s hold votes; confirmation text; browser test in the smoke test
   - [x] 2.5 Protocol first: `tap` accepts an optional integer `k` (0 to 2), out of range rejected; tests including a property test
   - [x] 2.6 `ui.js`: `tap` mode keeps up to three option labels; phone page shows one button per label and sends `k`; tests
+  - [x] 2.7 Phone page: on a ghost slide a shake sends one scared ghost (at most one per 600 ms) and the hint says so (Req 4.4); browser test
 - [x] 3. Pure logic in `logic.js`
   - [x] 3.1 Deck validation (kinds, limits, name rule)
   - [x] 3.2 Poll and scale results
   - [x] 3.3 Ghost limiter
   - [x] 3.4 Question queue (limits, merge, no phone id in output)
   - [x] 3.5 Property tests for all of the above (`test/talk.test.js`)
-- [ ] 4. Screen page
-  - [ ] 4.1 Layout, demo deck, slide navigation, slide memory (Req 1)
-  - [ ] 4.2 Poll and scale views with live bars and "N of M have answered" (Req 2, 3, 7.2)
-  - [ ] 4.3 Ghosts over the slide, three kinds, mood mix (Req 4)
-  - [ ] 4.7 Generated sounds on approved question and poll reveal; `M` mutes (Req 4.6)
-  - [ ] 4.4 Question panel and approved-question overlay (Req 5)
-  - [ ] 4.5 Phone controls per slide, broadcast on change and on room (Req 6)
-  - [ ] 4.6 Candles and QR (Req 7)
-- [ ] 5. Browser test for the app (`test/browser/possessed-talk.mjs`)
+- [x] 4. Screen page
+  - [x] 4.1 Layout, demo deck, slide navigation, slide memory (Req 1)
+  - [x] 4.2 Poll and scale views with live bars and "N of M have answered" (Req 2, 3, 7.2)
+  - [x] 4.3 Ghosts over the slide, three kinds, mood mix (Req 4)
+  - [x] 4.7 Generated sounds on approved question and poll reveal; `M` mutes (Req 4.6)
+  - [x] 4.4 Question panel and approved-question overlay (Req 5)
+  - [x] 4.5 Phone controls per slide, broadcast on change and on room (Req 6)
+  - [x] 4.6 Candles and QR (Req 7)
+- [x] 5. Browser test for the app (`test/browser/possessed-talk.mjs`)
 - [ ] 6. Real-room test with 5+ people (human)

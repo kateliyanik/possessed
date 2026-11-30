@@ -73,5 +73,7 @@ The screen broadcasts the phone controls on slide change and in `onRoom` (kit st
 ## Decisions (made 26 Nov 2026)
 1. **Scale tilt:** touch only. Five tilt levels would be hard to tell apart on real phones.
 2. **Ghost kinds:** three kinds (cheer, laugh, scared), chosen with buttons on the phone. The `tap` input gains an optional integer `k` (0 to 2). An out-of-range `k` is rejected, not clamped, so a wrong value cannot become a different ghost. The `tap` ui mode keeps up to three button labels in `options`. The screen shows the room's mood as the mix of ghost kinds. The 400 ms per-phone cooldown applies to all kinds together.
-3. **Sound:** short, original, generated sounds on an approved question and on a poll reveal. Quiet by default level, and the `M` key mutes them. Reuse the approach in `apps/spirit-board/public/sound.js`; no audio files.
+3. **Sound:** short, original, generated sounds on an approved question, and once per poll or scale slide when its first vote arrives (the "reveal"). Audio starts on the speaker's first key or click (browser rule). Quiet by default level, and the `M` key mutes them. Reuse the approach in `apps/spirit-board/public/sound.js`; no audio files.
 4. **Speaker remote:** keyboard on the screen laptop only. A phone remote would be a new host role and a new trust boundary.
+
+5. **Shake sends a ghost (Req 4.4):** on a ghost slide, a phone with motion access sends one scared ghost (`k = 2`) when shaken, at most once per 600 ms. Phones without motion use the buttons.
