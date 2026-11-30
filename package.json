@@ -16,6 +16,7 @@
     "test:browser:spirit": "node test/browser/spirit-board.mjs",
     "test:browser:talk": "node test/browser/possessed-talk.mjs",
     "test:browser:landing": "node test/browser/landing.mjs",
+    "screenshots": "node test/browser/screenshots.mjs",
     "sim": "node kit/tools/simulate.js",
     "mcp": "node power/mcp/server.js"
   },

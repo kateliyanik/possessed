@@ -6,15 +6,24 @@ People scan a QR code. There is no app and no account. Each phone's tilt (or a f
 
 Built for Kiroween 2026 (Skeleton Crew) with Kiro.
 
-> Status: Pit Stop 1. The kit and the feasibility test are built. The two apps come next.
+**Skeleton Crew entry.** The skeleton is PossessionKit (`kit/`). The two distinct applications are in separate folders: [`apps/spirit-board/`](apps/spirit-board/) and [`apps/possessed-talk/`](apps/possessed-talk/).
+
+| For judges | |
+|---|---|
+| How to test it (one minute, no login) | [docs/judge-instructions.md](docs/judge-instructions.md) |
+| How Kiro was used | [docs/kiro-writeup.md](docs/kiro-writeup.md), with the raw notes in [docs/kiro-usage-log.md](docs/kiro-usage-log.md) |
+| Kiro specs, steering and hooks | [`.kiro/`](.kiro/) |
+| Kiro power and MCP server | [`power/`](power/) |
+| Third-party code and assets | [docs/third-party.md](docs/third-party.md) |
+| Screenshots | [docs/screenshots/](docs/screenshots/) |
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
 | `kit/` | **PossessionKit**, the skeleton: room server, protocol, fair aggregation, phone and screen SDKs |
-| `apps/spirit-board/` | App 1: the room moves one planchette across a spirit board *(in progress)* |
-| `apps/possessed-talk/` | App 2: an audience steers a presentation *(in progress)* |
+| `apps/spirit-board/` | App 1: the room moves one planchette across a spirit board |
+| `apps/possessed-talk/` | App 2: an audience steers a presentation |
 | `docs/deploy.md`, `Dockerfile` | How to host it (one instance, HTTPS, WebSockets) |
 | `power/` | The **PossessionKit Kiro power**: manifest, a generator skill, and a dependency-free MCP server with tools to validate an app manifest, simulate a crowd and measure fairness |
 | `.kiro/` | Specs, steering and hooks used to build this with Kiro |
@@ -29,6 +38,7 @@ npm install
 npm start          # http://localhost:8787
 npm test           # property-based, integration and load tests
 npm run test:browser   # real pages in headless Chrome (needs Chrome installed)
+npm run test:browser:spirit && npm run test:browser:talk && npm run test:browser:landing
 ```
 
 Open `http://localhost:8787/` for the landing page. **Try it on this computer** (`/try/`) opens a screen and virtual phones side by side, so you can test either app alone. The feasibility test is at `/demo/`.
@@ -66,7 +76,7 @@ The screen picks what every phone shows, by putting a `ui` object in the state i
 screen.broadcast({ ui: { mode: 'choice', prompt: 'Pick one', options: ['Yes', 'No'], round: 1 } });
 ```
 
-Modes: `tilt`, `choice`, `tap`, `shake`, `wait`. Every motion control has a touch alternative: drag a pad instead of tilting, tap fast instead of shaking.
+Modes: `tilt`, `choice`, `tap`, `shake`, `ask`, `wait`. Every motion control has a touch alternative: drag a pad instead of tilting, tap fast instead of shaking.
 
 ## License
 
