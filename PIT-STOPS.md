@@ -143,7 +143,7 @@ Open notes:
 ## Pit Stop 7: Polish and deploy
 - [x] Spooky UI that shows real state: Spirit Board agreement meter and candles; Possessed Talk candles (rejoin flicker) and a presence meter ("N of M phones taking part"). Contrast checked: all text at least 5.4:1 (WCAG AA).
 - [x] Judge-friendly entry points: landing page `/` and "Try it on this computer" at `/try/` (screen plus virtual phones in one tab, 12 browser checks: `npm run test:browser:landing`). Deployment files: `Dockerfile` (untested here, Docker is not installed), `docs/deploy.md`; the production-only install and server start were checked.
-- [ ] Public HTTPS deployment. **You:** choose a host and give Kiro access or follow `docs/deploy.md`; then open the address and run the four checks at the end of that file.
+- [ ] Public HTTPS deployment on AWS (host chosen: AWS). Template `deploy/aws/possessed.yaml` (passes cfn-lint) and steps in `docs/deploy-aws.md`: EC2 behind CloudFront, origin locked to CloudFront, no SSH. **You:** create the stack, open `SiteUrl`, run the checks, send the URL to Kiro. Untested against a real account.
 
 ## Pit Stop 8: Video and posts
 - [ ] Book 8–15 people for Wed 2 Dec. Get consent from everyone filmed.

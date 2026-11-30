@@ -1,5 +1,7 @@
 # Deploying PossessionKit
 
+**On AWS:** follow [deploy-aws.md](deploy-aws.md) (one instance behind CloudFront, with a ready CloudFormation template). The notes below apply to any host.
+
 The server is one Node process with no database. It serves the landing page, the apps and the WebSocket at `/ws`. Judges and players only need its HTTPS address.
 
 ## Rules for any host

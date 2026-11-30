@@ -1,0 +1,173 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  POSSESSED (Kiroween 2026). One small EC2 instance runs the PossessionKit server in a container,
+  and a CloudFront distribution gives it a free HTTPS address that supports WebSockets.
+  Only CloudFront can reach the instance. No SSH: use Session Manager. Stateless: delete the stack to remove everything.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+  com.aws.cloudformation.Context:
+    why: >-
+      iPhones share tilt only over HTTPS, and the server keeps rooms in memory, so exactly one instance
+      is required. CloudFront gives HTTPS and WebSocket support on a *.cloudfront.net address with no domain or certificate to manage.
+    must:
+      - Run exactly one instance. Rooms live in memory, so two instances would split a screen from its phones.
+      - Keep origin access limited to the CloudFront managed prefix list.
+      - Keep the AllViewer origin request policy, so the Host header reaches the server and the join link and QR code show the CloudFront address.
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Where it runs }
+        Parameters: [VpcId, SubnetId, CloudFrontPrefixListId]
+      - Label: { default: What it runs }
+        Parameters: [InstanceType, GitRef]
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: The default VPC is fine.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: A public subnet in that VPC (one that auto-assigns public IPv4 addresses, as in the default VPC).
+  CloudFrontPrefixListId:
+    Type: String
+    AllowedPattern: '^pl-[0-9a-f]{8,17}$'
+    ConstraintDescription: Looks like pl-3b927c52. See docs/deploy-aws.md, step 2.
+    Description: >-
+      ID of the AWS managed prefix list com.amazonaws.global.cloudfront.origin-facing in this region
+      (VPC console, Managed prefix lists). It limits inbound traffic to CloudFront.
+  InstanceType:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.micro, t3.small, t3.medium]
+    Description: t3.small is plenty for a few hundred phones.
+  GitRef:
+    Type: String
+    Default: main
+    AllowedPattern: '^[A-Za-z0-9._/-]{1,60}$'
+    Description: Branch or tag of https://github.com/kateliyanik/possessed to deploy.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Latest Amazon Linux 2023. Leave as is.
+Conditions:
+  IsUsEast1: !Equals [!Ref 'AWS::Region', us-east-1]
+Resources:
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Lets Session Manager open a shell without SSH keys or an open SSH port.
+        must: [Only the managed Session Manager policy. The server itself needs no AWS permissions.]
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+  OriginSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: The server port is reachable only from CloudFront, never directly from the internet.
+        must: [Do not widen ingress. No SSH rule.]
+    Properties:
+      GroupDescription: POSSESSED origin. Port 8787 from CloudFront only.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8787
+          ToPort: 8787
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+          Description: CloudFront origin-facing
+  Server:
+    Type: AWS::EC2::Instance
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Builds the repository's Dockerfile and runs it, so the deployed server is the one the Dockerfile describes.
+        must: [One instance only.]
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref OriginSecurityGroup]
+      IamInstanceProfile: !Ref InstanceProfile
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 12
+            VolumeType: gp3
+            Encrypted: true
+      Tags:
+        - { Key: Name, Value: !Sub '${AWS::StackName}-server' }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y docker git
+          systemctl enable --now docker
+          git clone --depth 1 --branch '${GitRef}' https://github.com/kateliyanik/possessed.git /opt/possessed
+          cd /opt/possessed
+          docker build -t possessed .
+          docker run -d --name possessed --restart unless-stopped -p 8787:8787 possessed
+  ServerAddress:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref Server
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Free HTTPS on a cloudfront.net address, and WebSocket upgrades pass through.
+        must:
+          - Cache policy CachingDisabled. Rooms are live, nothing may be cached.
+          - Origin request policy AllViewer, so Host and query strings reach the server.
+          - X-Forwarded-Proto is set to https so the join link and QR code use https.
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub 'POSSESSED ${AWS::StackName}'
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: server
+            DomainName: !If
+              - IsUsEast1
+              - !Sub
+                - 'ec2-${Dashed}.compute-1.amazonaws.com'
+                - Dashed: !Join ['-', !Split ['.', !Ref ServerAddress]]
+              - !Sub
+                - 'ec2-${Dashed}.${AWS::Region}.compute.amazonaws.com'
+                - Dashed: !Join ['-', !Split ['.', !Ref ServerAddress]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+              HTTPPort: 8787
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+            OriginCustomHeaders:
+              - HeaderName: X-Forwarded-Proto
+                HeaderValue: https
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3 # Managed-AllViewer
+Outputs:
+  SiteUrl:
+    Description: The public HTTPS address. Open it, then run the checks at the end of docs/deploy-aws.md.
+    Value: !Sub 'https://${Distribution.DomainName}/'
+  InstanceId:
+    Description: Open a shell with Session Manager (EC2 console, Connect, Session Manager) to read logs.
+    Value: !Ref Server
