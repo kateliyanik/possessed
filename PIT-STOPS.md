@@ -138,7 +138,7 @@ Open notes:
 
 ## Pit Stop 6: Poltergeist (Kiro Crew app)
 - [x] Separate public repo, same GitHub account: https://github.com/kateliyanik/possessed-poltergeist.
-- [x] Poltergeist, a Kiro Crew app (backend, dashboard page, agent, skill, nightly and morning crons): runs ten checks with simulated phones and reports what got worse. 16 tests; run against a local server and against the AWS deployment (all pass); installs into the running Crew gateway. Enabled in Crew by you; Haunt now works from the dashboard (screenshot `docs/screenshots/crew-dashboard.png`). Left to see: the 08:30 morning report.
+- [x] Poltergeist, a Kiro Crew app (backend, dashboard page, agent, skill, nightly and morning crons): runs ten checks with simulated phones and reports what got worse. 16 tests; run against a local server and against the AWS deployment (all pass); installs into the running Crew gateway. Enabled in Crew by you; Haunt now works from the dashboard (screenshot `docs/screenshots/crew-dashboard.png`). Left to see: the 10:30 morning report.
 
 ## Pit Stop 7: Polish and deploy
 - [x] Spooky UI that shows real state: Spirit Board agreement meter and candles; Possessed Talk candles (rejoin flicker) and a presence meter ("N of M phones taking part"). Contrast checked: all text at least 5.4:1 (WCAG AA).

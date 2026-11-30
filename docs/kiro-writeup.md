@@ -4,7 +4,7 @@ POSSESSED is PossessionKit, a small template that turns a room of phones into on
 
 > **Check before pasting into Devpost** (facts only the builder knows):
 > - Which Kiro apps were used. This draft says Kiro IDE was used for the whole build and that the CLI, Web and Crew were not used for building. Change it if that is wrong.
-> - Poltergeist (the Kiro Crew app) is built, enabled in your Crew and has run a haunting from the dashboard (your screenshot). The morning-report agent (08:30) has not been seen yet; check it tomorrow and adjust the Crew wording if it misbehaves.
+> - Poltergeist (the Kiro Crew app) is built, enabled in your Crew and has run a haunting from the dashboard (your screenshot). The morning-report agent (10:30) has not been seen yet; check it tomorrow and adjust the Crew wording if it misbehaves.
 > - Whether the PossessionKit power imported cleanly in Kiro's Powers panel. This draft says it was built and tested outside Kiro; update it with the real result.
 
 ## At a glance
