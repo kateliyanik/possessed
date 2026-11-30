@@ -157,8 +157,9 @@ async function openPage(cdp, url, { name, context, phone = false, touch = false 
 }
 
 // ---------- the test ----------
-const server = createServer({ port: 0, host: '127.0.0.1', log: () => {} });
-const base = `http://127.0.0.1:${await server.listen()}`;
+// BASE_URL=https://... runs the same checks against a deployed server.
+const server = process.env.BASE_URL ? null : createServer({ port: 0, host: '127.0.0.1', log: () => {} });
+const base = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/+$/, '') : `http://127.0.0.1:${await server.listen()}`;
 const chrome = await launchChrome();
 const { cdp } = chrome;
 const inFrame = (page, frameId, expr) =>
@@ -198,7 +199,7 @@ try {
   const real = errors.filter((e) => !/404|Failed to load resource|Room not found/.test(e));
   check('no script errors on any page', real.length === 0, real.slice(0, 5).join(' | '));
   await chrome.close();
-  await server.close();
+  await server?.close();
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
