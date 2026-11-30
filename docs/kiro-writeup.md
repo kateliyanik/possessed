@@ -4,7 +4,7 @@ POSSESSED is PossessionKit, a small template that turns a room of phones into on
 
 > **Check before pasting into Devpost** (facts only the builder knows):
 > - Which Kiro apps were used. This draft says Kiro IDE was used for the whole build and that the CLI, Web and Crew were not used for building. Change it if that is wrong.
-> - Whether the Kiro Crew app (Poltergeist) is built before submission. Delete the "Crew" line in the first table if it is not.
+> - Poltergeist (the Kiro Crew app) is built and in its own repo. The write-up says it was scaffolded with `kirocrew app init` and installed into a running Crew gateway; it was **not** enabled or run inside the Crew dashboard. Change this if you enable it and see it work.
 > - Whether the PossessionKit power imported cleanly in Kiro's Powers panel. This draft says it was built and tested outside Kiro; update it with the real result.
 
 ## At a glance
@@ -18,7 +18,8 @@ POSSESSED is PossessionKit, a small template that turns a room of phones into on
 | Property-based testing | More than 50 property tests with fast-check. They found two real bugs that example tests missed | `test/*.test.js` |
 | MCP | A custom MCP server with three tools that run the real kit | `power/mcp/` |
 | Powers | A PossessionKit power: manifest, a generator skill, four references and the MCP server | `power/` |
-| Custom agents | None created | none |
+| Kiro Crew | Built a Crew app, Poltergeist: a backend, a dashboard page, an agent, a skill and a nightly cron that haunt a deployed PossessionKit server. Scaffolded with `kirocrew app init`, installed into a running gateway | https://github.com/kateliyanik/possessed-poltergeist |
+| Custom agents | One Crew agent (`poltergeist`) inside that app; none for the main build | `agents/poltergeist.json` in the Crew app repo |
 
 ## Spec-driven development
 
@@ -73,9 +74,11 @@ The tools call the real kit code, so if someone breaks fairness in `kit/shared/a
 
 The PossessionKit power (`power/`) packages the architecture rules, a generator skill (`build-crowd-app`: spec, manifest check, pure logic with property tests, screen page, fairness check), four reference files and the MCP server, so Kiro can add a third crowd experience from a spec without guessing the protocol. We built a power rather than using third-party ones; no third-party power or integration is part of the build.
 
-## Custom agents and the other Kiro apps
+## Custom agents, Kiro Crew and the other Kiro apps
 
-We did not create custom agents. The whole build ran in Kiro IDE. We did not use Kiro CLI or Kiro Web to build it. See the note at the top about the Kiro Crew app.
+The PossessionKit repository was built in Kiro IDE. We did not use Kiro Web to build it.
+
+Kiro Crew was used for a second, separate repository: [Poltergeist](https://github.com/kateliyanik/possessed-poltergeist), a Crew app. Crew's App Kit differs from the IDE in what it lets you ship: not just code but an agent, a skill, a scheduled job, a backend process and a dashboard page, packaged so the same agent that reads the report can also be told what each failure means. Poltergeist's one custom agent reads the latest and the previous nightly report and explains only what got worse. The app was checked by installing it into a running Crew gateway, which validated the manifest; it was not enabled and run inside the Crew dashboard in this build.
 
 ## Numbers
 

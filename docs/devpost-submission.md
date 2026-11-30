@@ -11,7 +11,7 @@ A room of phones becomes one controller for a shared screen. No app, no account.
 - **Bonus prizes to tick (only the ones that are true):**
   - Bonus Blog Prize: **[blog URL, must say it is written for the Kiroween 2026 hackathon]**
   - Social Blitz: **[post URL, must start with #KiroweenHackathon26]**
-  - Best Kiro Crew App: only if the Poltergeist bot is built and in its own public repo **[repo URL]**
+  - Best Kiro Crew App: tick it. Repository: https://github.com/kateliyanik/possessed-poltergeist (public, MIT, created 30 Nov 2026). Description for the form is in the section "Kiro Crew app" below.
   - Ghost of Kiroween Past: only if you registered for Kiroween 2025.
   - Startup and Student prizes: only if they apply to you.
 
@@ -56,8 +56,19 @@ Writing "one phone, one vote" as a requirement first changed the design before a
 ### What's next
 More apps on the same skeleton: a tug of war for shake, a shared canvas, a crowd-controlled game. The power is built to make each one a spec and a manifest check away.
 
+## Kiro Crew app: Poltergeist (for the Best Kiro Crew App prize)
+Repository: https://github.com/kateliyanik/possessed-poltergeist
+
+Poltergeist is a Kiro Crew app that haunts a PossessionKit server every night. It connects one simulated screen and dozens of simulated phones to the real deployed server, makes them join, steer, flood, reconnect and misbehave, and a Crew agent tells you each morning whether anything got worse.
+
+Why it is useful: PossessionKit's promise is fairness (one phone, one vote, and no phone can drown the room). Those promises break quietly, for example when a proxy drops WebSocket upgrades, a refactor loosens a rate limit, or a deploy makes the join link say http. Poltergeist checks them every night against the deployed server, the way a crowd would, with ten named checks: health, join link, joins, relay delivery and latency, flood rate limit, flood isolation, reconnect, hostile input and cleanup.
+
+How it uses the Crew App Kit: a backend process runs and stores the hauntings, a dashboard page shows the verdict, latency, loss and every check with its numbers, a skill (the haunting playbook) maps each failure to the likely cause and the PossessionKit file to look at, an agent reads the latest and previous reports and explains only what changed, and a cron job delivers that report every morning. The probe has its own small WebSocket client and uses only the Python standard library.
+
+Technical notes: it measures latency by timing each input from the phone to the screen, so the numbers are end to end. It found a real bug in its own input check during testing (an address such as `javascript:alert(1)` was accepted as a target); the target is now limited to a plain host name with an optional port. Verified: 16 tests, a run against a local server and against the deployed AWS server (all ten checks passed), and the app installs cleanly into a running Kiro Crew gateway.
+
 ## Built with
-JavaScript (ES modules, no build step), Node.js, WebSockets (`ws`), `qrcode`, Web Audio, SVG, fast-check, Kiro (specs, steering, hooks, MCP, powers).
+JavaScript (ES modules, no build step), Node.js, WebSockets (`ws`), `qrcode`, Web Audio, SVG, fast-check, Kiro (specs, steering, hooks, MCP, powers) and Kiro Crew (App Kit), AWS (EC2, CloudFront, CloudFormation), Python (standard library) for the Crew app.
 
 ## Disclosure of pre-existing work
 Everything in the repository was written during the Submission Period (the first commit is 26 November 2026). The only third-party code is the runtime packages `ws` and `qrcode` and the test library `fast-check`, all open source. See `docs/third-party.md`.

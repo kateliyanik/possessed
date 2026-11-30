@@ -15,6 +15,7 @@ Built for Kiroween 2026 (Skeleton Crew) with Kiro.
 | How Kiro was used | [docs/kiro-writeup.md](docs/kiro-writeup.md), with the raw notes in [docs/kiro-usage-log.md](docs/kiro-usage-log.md) |
 | Kiro specs, steering and hooks | [`.kiro/`](.kiro/) |
 | Kiro power and MCP server | [`power/`](power/) |
+| Kiro Crew app (own repository) | [Poltergeist](https://github.com/kateliyanik/possessed-poltergeist) |
 | Third-party code and assets | [docs/third-party.md](docs/third-party.md) |
 | Screenshots | [docs/screenshots/](docs/screenshots/) |
 
