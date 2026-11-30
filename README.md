@@ -10,6 +10,7 @@ Built for Kiroween 2026 (Skeleton Crew) with Kiro.
 
 | For judges | |
 |---|---|
+| **Live app** (no login) | https://d3ffw8vtppnzj9.cloudfront.net/ |
 | How to test it (one minute, no login) | [docs/judge-instructions.md](docs/judge-instructions.md) |
 | How Kiro was used | [docs/kiro-writeup.md](docs/kiro-writeup.md), with the raw notes in [docs/kiro-usage-log.md](docs/kiro-usage-log.md) |
 | Kiro specs, steering and hooks | [`.kiro/`](.kiro/) |

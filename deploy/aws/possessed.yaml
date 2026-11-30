@@ -37,7 +37,7 @@ Parameters:
   InstanceType:
     Type: String
     Default: t3.small
-    AllowedValues: [t3.micro, t3.small, t3.medium]
+    AllowedValues: [t3.micro, t3.small, t3.medium, t3a.small, t3a.medium]
     Description: t3.small is plenty for a few hundred phones.
   GitRef:
     Type: String

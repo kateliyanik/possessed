@@ -12,7 +12,7 @@ Legend: **[you]** only you can do it. **[done]** already in the repository.
 - [done] `.kiro/` at the repository root (specs, steering, hooks) and not in `.gitignore`.
 - [done] All source, assets and instructions are in the repository (`README.md`, `docs/deploy.md`).
 - [done] No third-party trademarks, logos, fonts, images or audio files (`docs/third-party.md`).
-- [you] **A working URL** that stays free and open until the judging period ends (29 Jan 2027). Deploy with `docs/deploy.md`, then run its four checks.
+- [done] **Live URL:** https://d3ffw8vtppnzj9.cloudfront.net/ (AWS, ap-south-1, stack `possessed-kiroween`, CloudFront in front of one EC2 instance). Health, landing page, try-it page, apps and the WebSocket were checked on 30 Nov. It must stay up, free to use, until 29 Jan 2027: do not delete the stack before then, and keep an eye on the account's billing.
 
 ## 2. The video (required)
 - [you] Under 3 minutes. Judges need not watch more.

@@ -16,7 +16,7 @@ A room of phones becomes one controller for a shared screen. No app, no account.
   - Startup and Student prizes: only if they apply to you.
 
 ## Links
-- Live app: **[https://your-deployed-address/]**
+- Live app: **https://d3ffw8vtppnzj9.cloudfront.net/**
 - Code: https://github.com/kateliyanik/possessed (public, MIT licence, `.kiro/` included)
 - Demo video (YouTube, public, under 3 minutes): **[URL]**
 
