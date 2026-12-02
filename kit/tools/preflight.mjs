@@ -59,7 +59,7 @@ check(hits.length === 0, 'the trademarked board name is not in the product files
 
 // ---------- text still to fill in ----------
 for (const f of ['docs/devpost-submission.md', 'docs/judge-instructions.md']) {
-  const left = read(f).match(/\*\*\[[^\]]+\]\*\*|\[repo URL\]|\[URL\]/g) || [];
+  const left = (read(f).match(/\*\*\[[^\]]+\]\*\*|\[repo URL\]|\[URL\]/g) || []).filter((m) => m !== "**[brackets]**");
   if (left.length === 0) pass(`${f}: nothing left to fill in`);
   else warn(`${f}: ${left.length} item(s) still to fill in`, left.map((l) => l.slice(0, 40)).join(' | '));
 }
