@@ -1,0 +1,12 @@
+{
+  "title": "POSSESSED: the room decides",
+  "slides": [
+    { "kind": "slide", "title": "POSSESSED", "text": "Your phone is your voice in this room. Scan the code. No app, no account." },
+    { "kind": "poll", "question": "What should the room's ghost be called?", "options": ["Sir Haunts-a-lot", "The Quorum", "Whisper", "Kevin"] },
+    { "kind": "poll", "question": "Tilt left for pizza. Tilt right for tacos.", "options": ["Pizza", "Tacos"] },
+    { "kind": "scale", "question": "How sure are you that a room of phones can run a talk?" },
+    { "kind": "slide", "title": "One phone, one vote", "text": "Sending more messages or reconnecting gives you no extra say. The quiet person counts as much as the loud one." },
+    { "kind": "ask", "prompt": "Ask the ghosts anything. The speaker chooses which questions the room sees." },
+    { "kind": "slide", "title": "Thank you", "text": "Send a ghost to say goodbye." }
+  ]
+}

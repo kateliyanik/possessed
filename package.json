@@ -18,7 +18,8 @@
     "test:browser:landing": "node test/browser/landing.mjs",
     "screenshots": "node test/browser/screenshots.mjs",
     "sim": "node kit/tools/simulate.js",
-    "mcp": "node power/mcp/server.js"
+    "mcp": "node power/mcp/server.js",
+    "preflight": "node kit/tools/preflight.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

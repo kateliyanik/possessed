@@ -29,7 +29,8 @@ const stats = { open: 0, errors: 0, rtts: [] };
 const phones = [];
 
 function startPhone(i) {
-  const ws = new WebSocket(url);
+  // Some CDNs and firewalls refuse requests without a User-Agent; browsers always send one.
+  const ws = new WebSocket(url, { headers: { 'User-Agent': 'possessed-simulator' } });
   const id = `sim${String(i).padStart(4, '0')}${Math.random().toString(36).slice(2, 8)}`;
   let seq = Date.now();
   let phase = Math.random() * Math.PI * 2;

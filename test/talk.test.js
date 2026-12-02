@@ -17,6 +17,8 @@ import {
   validateDeck,
 } from '../apps/possessed-talk/public/logic.js';
 const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/;
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createSound } from '../apps/possessed-talk/public/sound.js';
 // ---------- deck ----------
 const goodDeck = () => ({
@@ -59,6 +61,16 @@ test('deck: unknown kinds, bad shapes, too many slides and long text are rejecte
     assert.ok(r.error.length > 0);
   }
   assert.equal(validateDeck({ slides: Array(DECK_LIMITS.slides).fill({ kind: 'slide', title: 'x' }) }).ok, true);
+});
+test('every deck shipped in decks/ is valid and has a valid name', () => {
+  const dir = fileURLToPath(new URL('../apps/possessed-talk/public/decks/', import.meta.url));
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+  assert.ok(files.includes('demo.json') && files.includes('kiroween.json'));
+  for (const f of files) {
+    assert.ok(isDeckName(f.replace(/\.json$/, '')), f);
+    const r = validateDeck(JSON.parse(readFileSync(dir + f, 'utf8')));
+    assert.equal(r.ok, true, `${f}: ${r.error}`);
+  }
 });
 test('deck names: only lowercase letters, digits and hyphens', () => {
   for (const ok of ['demo', 'my-talk-2', '2026']) assert.equal(isDeckName(ok), true, ok);
