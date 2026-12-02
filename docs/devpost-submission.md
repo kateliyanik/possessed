@@ -10,7 +10,7 @@ A room of phones becomes one controller for a shared screen. No app, no account.
 - **Category:** Skeleton Crew. The skeleton is PossessionKit (`kit/`); the two distinct applications are `apps/spirit-board/` and `apps/possessed-talk/`, in separate folders.
 - **Bonus prizes to tick (only the ones that are true):**
   - Bonus Blog Prize: **[blog URL, must say it is written for the Kiroween 2026 hackathon]**
-  - Social Blitz: **[post URL, must start with #KiroweenHackathon26]**
+  - Social Blitz: tick it. Post: https://x.com/kateliyanik/status/2128107540626239872 (on X, starts with #KiroweenHackathon26, posted 2 Dec 2026)
   - Best Kiro Crew App: tick it. Repository: https://github.com/kateliyanik/possessed-poltergeist (public, MIT, created 30 Nov 2026). Description for the form is in the section "Kiro Crew app" below.
   - Ghost of Kiroween Past: only if you registered for Kiroween 2025.
   - Startup and Student prizes: only if they apply to you.
