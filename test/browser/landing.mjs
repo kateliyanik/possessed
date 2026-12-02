@@ -188,7 +188,10 @@ try {
   await page.click('#addPhone');
   check('the page stops at four phones', Boolean(await waitFor(async () => (await page.eval('document.getElementById("addPhone").disabled')) === true)) && (await page.eval('document.querySelectorAll("#phones iframe").length')) === 4);
   // A made-up app name falls back to the Spirit Board.
-  const other = await openPage(cdp, `${base}/try/?app=%3Cscript%3E`, { name: 'other' });
+  // Against a deployed server the firewall refuses a query containing <script> before the page
+  // loads (which is fine), so there a plain unknown name is used instead.
+  const oddName = process.env.BASE_URL ? 'nope' : '%3Cscript%3E';
+  const other = await openPage(cdp, `${base}/try/?app=${oddName}`, { name: 'other' });
   check('an unknown app name falls back to the Spirit Board', Boolean(await waitFor(async () => (await other.eval('document.getElementById("screen").getAttribute("src")')) === '/apps/spirit-board/')));
   // Sending ?as with odd characters is ignored (the phone page uses the normal id).
   const odd = await openPage(cdp, `${base}/join?room=ABCD&as=${encodeURIComponent('<x>')}`, { name: 'odd', phone: true });
